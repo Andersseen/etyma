@@ -11,6 +11,7 @@ import { provideVoltTheme } from '@voltui/components';
 import { provideMovement } from 'angular-movement';
 
 import { i18n } from './i18n/i18n';
+import { SITE_ORIGIN } from './seo/site';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -20,7 +21,7 @@ export const appConfig: ApplicationConfig = {
     provideFileRouter(withLocalizedRoutes()),
     provideClientHydration(withEventReplay()),
     provideEtyma(i18n),
-    provideEtymaAnalog(),
+    provideEtymaAnalog({ origin: SITE_ORIGIN }),
     provideVoltTheme({ color: 'glacier', style: 'sharp', dark: true }),
     provideMovement({
       duration: 420,

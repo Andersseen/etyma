@@ -35,5 +35,10 @@
   "seo": {
     "siteName": "Campo de pruebas de Etyma",
     "tagline": "Internacionalización para Angular y AnalogJS"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "No hay nada en esta dirección.",
+    "home": "Ir al inicio"
   }
 }

@@ -32,5 +32,10 @@
   },
   "footer": {
     "rights": "MIT licensed. {$year :number useGrouping=never}"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "There is nothing at this address.",
+    "home": "Go to the home page"
   }
 }

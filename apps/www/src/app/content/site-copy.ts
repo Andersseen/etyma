@@ -69,6 +69,7 @@ export interface SiteCopy {
     readonly issues: string;
   };
   readonly nav: { readonly menu: string; readonly start: string; readonly faq: string };
+  readonly notFound: { readonly title: string; readonly body: string; readonly home: string };
 }
 
 export type PackageName = 'core' | 'angular' | 'analog' | 'astro' | 'tooling' | 'cli';
@@ -193,6 +194,11 @@ const en: SiteCopy = {
     issues: 'Issues',
   },
   nav: { menu: 'Menu', start: 'Quick start', faq: 'FAQ' },
+  notFound: {
+    title: 'Page not found',
+    body: 'There is nothing at this address. It may have moved, or the link may be wrong.',
+    home: 'Go to the home page',
+  },
 };
 
 const es: SiteCopy = {
@@ -316,6 +322,11 @@ const es: SiteCopy = {
     issues: 'Issues',
   },
   nav: { menu: 'Menú', start: 'Inicio rápido', faq: 'FAQ' },
+  notFound: {
+    title: 'Página no encontrada',
+    body: 'No hay nada en esta dirección. Puede que haya cambiado o que el enlace esté mal.',
+    home: 'Ir al inicio',
+  },
 };
 
 const uk: SiteCopy = {
@@ -438,6 +449,11 @@ const uk: SiteCopy = {
     issues: 'Issues',
   },
   nav: { menu: 'Меню', start: 'Швидкий старт', faq: 'FAQ' },
+  notFound: {
+    title: 'Сторінку не знайдено',
+    body: 'За цією адресою нічого немає. Можливо, сторінку перенесено або посилання хибне.',
+    home: 'На головну',
+  },
 };
 
 export const SITE_COPY = { en, es, uk } as const satisfies Readonly<Record<string, SiteCopy>>;

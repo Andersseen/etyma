@@ -1,9 +1,9 @@
-import { injectBaseURL } from '@analogjs/router/tokens';
 import { DOCUMENT, Location } from '@angular/common';
 import { effect, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
 import { injectAppI18n } from '../i18n/inject';
+import { SITE_ORIGIN } from './site';
 
 export interface PageSeo {
   readonly title: string;
@@ -37,15 +37,14 @@ export function injectPageSeo(read: () => PageSeo): void {
   const meta = inject(Meta);
   const title = inject(Title);
   const i18n = injectAppI18n();
-  const origin = resolveOrigin(injectBaseURL(), document);
 
   effect(() => {
     const page = read();
     const locale = i18n.locale();
     const bare = location.path().replace(/[?#].*$/, '');
     const path = bare === '' ? '/' : bare;
-    const url = `${origin}${location.prepareExternalUrl(path)}`;
-    const image = `${origin}/og.jpg`;
+    const url = `${SITE_ORIGIN}${location.prepareExternalUrl(path)}`;
+    const image = `${SITE_ORIGIN}/og.jpg`;
     const siteName = i18n.t('seo.siteName');
 
     title.setTitle(page.title);
@@ -78,15 +77,6 @@ export function injectPageSeo(read: () => PageSeo): void {
     setAlternateOgLocales(meta, i18n.locales, locale);
     setJsonLd(document, page.jsonLd ?? []);
   });
-}
-
-function resolveOrigin(fromRequest: string | null, document: Document): string {
-  const origin =
-    fromRequest !== null && fromRequest.length > 0
-      ? fromRequest
-      : (document.defaultView?.location.origin ?? '');
-
-  return origin === 'null' ? '' : origin.replace(/\/$/, '');
 }
 
 function setAlternateOgLocales(meta: Meta, locales: readonly string[], active: string): void {

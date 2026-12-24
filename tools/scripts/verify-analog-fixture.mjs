@@ -47,7 +47,9 @@ async function checkHtml(origin) {
   const failures = [];
 
   for (const [path, locale, heading] of pages) {
-    const html = await (await fetch(origin + path)).text();
+    const response = await fetch(origin + path);
+    const html = await response.text();
+    const missing = path.endsWith('/missing');
     const lang = /<html[^>]*\blang="([^"]*)"/.exec(html)?.[1];
     const title = /<h1[^>]*>([^<]*)/.exec(html)?.[1];
 
@@ -56,6 +58,17 @@ async function checkHtml(origin) {
         `${path} rendered "${title}" with lang="${lang}", expected "${heading}" in ${locale}`,
       );
     }
+
+    if (response.status !== (missing ? 404 : 200) || html.includes('rel="canonical"') === missing) {
+      failures.push(`${path} answered ${response.status}, or its canonical link is wrong`);
+    }
+  }
+
+  const redirect = await fetch(`${origin}/en/docs?tab=api`, { redirect: 'manual' });
+  const location = redirect.headers.get('location');
+
+  if (redirect.status !== 301 || location !== '/docs?tab=api') {
+    failures.push(`/en/docs answered ${redirect.status} to "${location}", expected 301 to /docs`);
   }
 
   return failures;

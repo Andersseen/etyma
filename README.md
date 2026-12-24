@@ -210,7 +210,8 @@ export const appConfig: ApplicationConfig = {
     provideFileRouter(withLocalizedRoutes()),
     provideClientHydration(withEventReplay()),
     provideEtyma(i18n),
-    provideEtymaAnalog(),
+    // Your production domain. Without it, prerendered pages name http://localhost as canonical.
+    provideEtymaAnalog({ origin: 'https://example.com' }),
   ],
 };
 ```
@@ -303,7 +304,8 @@ catalog again.
 
 `provideEtymaAnalog()` also keeps the locale-derived head current during SSR, hydration,
 client navigation and locale switching: `<html lang>`, `dir`, canonical, every `hreflang`
-alternate and `x-default`.
+alternate and `x-default`. URLs with no page get neither, and answer 404; see
+[pages that do not exist](packages/analog#pages-that-do-not-exist).
 
 A message is a MessageFormat 2 pattern:
 
