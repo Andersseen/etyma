@@ -81,8 +81,8 @@ and publishes from the `npm-publish` environment.
 The repository side is already prepared for Trusted Publishing: `publish.yml` runs in the
 protected `npm-publish` environment, grants `id-token: write` to the publish job, upgrades
 npm before publishing, and sets provenance. The npm-side trusted publisher binding cannot
-be proven from this repository; if a package is not bound yet, either configure it on
-npmjs.com or use the manual dispatch below with `use-oidc: false`.
+be proven from this repository: a package that is not bound fails with `ENEEDAUTH` before
+anything is published. Bind it on npmjs.com and re-run the failed job.
 
 ### Manual dispatch
 
@@ -96,20 +96,22 @@ workflow** - for the two cases automation cannot handle on its own:
 
 Inputs:
 
-- **use-oidc** — publish with npm Trusted Publishing instead of `NPM_TOKEN`. Default `true`.
+- **use-oidc** — publish with npm Trusted Publishing instead of `NPM_TOKEN`. Default `true`,
+  which only publishes when `release.yml` is the caller (see below).
 - **dry-run** — run every gate and pack the tarballs without publishing. Default `false`.
 
-Before relying on the automatic path for `0.1.1` and later, verify on npmjs.com that each
-package is bound to:
+On npmjs.com, each package's **Settings → Trusted Publisher** must be bound to:
 
 - Organization or user: `Andersseen`
 - Repository: `etyma`
-- Workflow filename: `publish.yml`
+- Workflow filename: `release.yml`
 - Environment: `npm-publish`
+- Allowed actions: `npm publish`
 
-Binding is keyed to the **called** workflow's own filename, not whatever triggered it - a
-publish that `release.yml` sets off still authenticates as `publish.yml`, so the existing
-binding for `@etyma/core`, `@etyma/angular` and `@etyma/analog` needs no change.
+npm checks the [**calling** workflow](https://docs.npmjs.com/trusted-publishers), not the
+file that contains the publish command. A binding expires if nothing is published through it
+within two days, so bind a package right before it is released. `@etyma/astro` and
+`@etyma/cli` still need theirs, before their next version.
 
 ## Troubleshooting a `changeset publish` crash
 
@@ -175,18 +177,18 @@ registry credential is still a token.
 Once the packages exist, move off the token. Do this immediately — the whole point of the
 bootstrap token is that it is temporary.
 
-1. For **each** of `@etyma/core`, `@etyma/angular` and `@etyma/analog`, on npmjs.com:
+1. For **each** package, on npmjs.com:
    **Settings → Trusted Publisher → GitHub Actions**, and bind it to exactly:
    - Organization or user: `Andersseen`
    - Repository: `etyma`
-   - Workflow filename: `publish.yml`
+   - Workflow filename: `release.yml`
    - Environment: `npm-publish`
 2. Confirm the workflow already has `id-token: write` (it does) and that it upgrades npm to
    the 11.x line (it does — Trusted Publishing needs npm >= 11.5.1, but not npm 12: npm 12
    changed `npm view --json`'s output to always wrap the result in an array, which crashes
    `changeset publish`'s own registry-info lookup before anything gets published - see the
    comment in `publish.yml`).
-3. Run **Publish** with `use-oidc: true` for the next release and confirm it succeeds.
+3. Let `release.yml` publish the next release and confirm it succeeds.
 4. **Revoke `NPM_TOKEN`** on npmjs.com, and delete the `NPM_TOKEN` secret from the
    `npm-publish` environment.
 
