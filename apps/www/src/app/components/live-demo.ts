@@ -20,61 +20,14 @@ import {
 import { MoveAnimateDirective, MoveLoopDirective } from 'angular-movement';
 import { LmnLockClosedIcon } from 'lumen-icons/lock-closed';
 
+import { DEMO_CATALOGS, demoLocale, type DemoLocale } from '../content/demo-messages';
 import { siteCopy } from '../content/site-copy';
 
-type DemoLocale = 'en' | 'es' | 'uk';
+const LOCALES = Object.keys(DEMO_CATALOGS) as DemoLocale[];
 
-interface DemoCatalog {
-  readonly label: string;
-  readonly greeting: string;
-  readonly inbox: string;
-  readonly updated: string;
-  readonly plan: string;
-}
-
-/**
- * The demo's own catalogs. They are written in MessageFormat 2 and formatted by the same
- * `createMessageFormatter` the runtime uses, so what the visitor sees is real output - the
- * Ukrainian `few` / `many` split included.
- */
-const CATALOGS: Readonly<Record<DemoLocale, DemoCatalog>> = {
-  en: {
-    label: 'EN',
-    greeting: 'Welcome back, {$name}!',
-    inbox: `.input {$count :number}
-.match $count
-one {{You have {$count} new message}}
-*   {{You have {$count} new messages}}`,
-    updated: 'Updated {$when :date style=long}',
-    plan: 'Pro plan · {$price :currency currency=EUR}/month',
-  },
-  es: {
-    label: 'ES',
-    greeting: '¡Hola de nuevo, {$name}!',
-    inbox: `.input {$count :number}
-.match $count
-one {{Tienes {$count} mensaje nuevo}}
-*   {{Tienes {$count} mensajes nuevos}}`,
-    updated: 'Actualizado el {$when :date style=long}',
-    plan: 'Plan Pro · {$price :currency currency=EUR}/mes',
-  },
-  uk: {
-    label: 'UK',
-    greeting: 'З поверненням, {$name}!',
-    inbox: `.input {$count :number}
-.match $count
-one  {{У вас {$count} нове повідомлення}}
-few  {{У вас {$count} нові повідомлення}}
-many {{У вас {$count} нових повідомлень}}
-*    {{У вас {$count} нового повідомлення}}`,
-    updated: 'Оновлено {$when :date style=long}',
-    plan: 'План Pro · {$price :currency currency=EUR}/міс.',
-  },
-};
-
-const LOCALES = Object.keys(CATALOGS) as DemoLocale[];
-
-const SOURCE_LINES = Math.max(...LOCALES.map(locale => CATALOGS[locale].inbox.split('\n').length));
+const SOURCE_LINES = Math.max(
+  ...LOCALES.map(locale => DEMO_CATALOGS[locale].inbox.split('\n').length),
+);
 
 /** Counts that land on a different plural category in at least one language. */
 const TOUR = [1, 3, 5, 21, 0, 12];
@@ -191,13 +144,11 @@ export class LiveDemo {
   readonly locale = input.required<Locale>();
 
   protected readonly locales = LOCALES;
-  protected readonly catalogs = CATALOGS;
+  protected readonly catalogs = DEMO_CATALOGS;
   protected readonly sliderId = 'demo-count';
   protected readonly copy = computed(() => siteCopy(this.locale()).hero);
 
-  protected readonly active = linkedSignal<DemoLocale>(() =>
-    LOCALES.includes(this.locale() as DemoLocale) ? (this.locale() as DemoLocale) : 'en',
-  );
+  protected readonly active = linkedSignal(() => demoLocale(this.locale()));
   protected readonly count = signal(3);
 
   protected readonly path = computed(
@@ -210,7 +161,7 @@ export class LiveDemo {
 
   /** The source of the active catalog, with the variant MessageFormat picked marked. */
   protected readonly source = computed<readonly SourceLine[]>(() => {
-    const lines = CATALOGS[this.active()].inbox.split('\n');
+    const lines = DEMO_CATALOGS[this.active()].inbox.split('\n');
     const variants = lines
       .filter(line => /^\S+\s+\{\{/.test(line))
       .map(line => line.split(/\s/)[0]);
@@ -259,7 +210,7 @@ export class LiveDemo {
   }
 
   protected render(locale: DemoLocale) {
-    const catalog = CATALOGS[locale];
+    const catalog = DEMO_CATALOGS[locale];
     const count = this.count();
     const format = (key: string, source: string, params: Record<string, unknown>) =>
       formatter.format(locale, key, source, params as never);

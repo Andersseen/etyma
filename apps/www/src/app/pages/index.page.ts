@@ -40,9 +40,12 @@ import { LmnShieldCheckIcon } from 'lumen-icons/shield-check';
 import { LmnSignalIcon } from 'lumen-icons/signal';
 import { LmnXMarkIcon } from 'lumen-icons/x-mark';
 
+import samples from 'virtual:etyma-samples';
+
 import { CodeBlock } from '../components/code-block';
 import { CopyButton } from '../components/copy-button';
 import { LiveDemo } from '../components/live-demo';
+import type { SampleName } from '../content/samples';
 import { siteCopy, type PackageName } from '../content/site-copy';
 import contract from '../i18n/etyma.generated';
 import { injectAppI18n } from '../i18n/inject';
@@ -51,74 +54,19 @@ import { injectPageSeo } from '../seo/page-seo';
 const REPO_URL = 'https://github.com/Andersseen/etyma';
 
 interface Framework {
-  readonly id: 'angular' | 'analog' | 'astro';
+  readonly id: Exclude<SampleName, 'define'>;
   readonly name: string;
   readonly install: string;
-  readonly setup: string;
-  readonly usage: string;
 }
 
-const DEFINE_SAMPLE = `// i18n.ts
-import { defineI18n } from '@etyma/core';
-import en from './en.json';
-
-export const i18n = defineI18n({
-  locales: ['en', 'es', 'uk'],
-  sourceLocale: 'en',
-  source: en,
-  loaders: {
-    es: () => import('./es.json'),
-    uk: () => import('./uk.json'),
-  },
-});`;
-
 const FRAMEWORKS: readonly Framework[] = [
-  {
-    id: 'angular',
-    name: 'Angular',
-    install: 'pnpm add @etyma/core @etyma/angular',
-    setup: DEFINE_SAMPLE,
-    usage: `// app.config.ts
-providers: [provideZonelessChangeDetection(), provideEtyma(i18n)]
-
-// any component
-protected readonly i18n = injectI18n(i18n);
-protected readonly t = this.i18n.t;
-
-// template
-<h1>{{ t('home.title') }}</h1>
-<p>{{ t('inbox.count', { count: 3 }) }}</p>`,
-  },
+  { id: 'angular', name: 'Angular', install: 'pnpm add @etyma/core @etyma/angular' },
   {
     id: 'analog',
     name: 'AnalogJS',
     install: 'pnpm add @etyma/core @etyma/angular @etyma/analog',
-    setup: DEFINE_SAMPLE,
-    usage: `// app.config.ts
-providers: [
-  provideZonelessChangeDetection(),
-  provideFileRouter(withLocalizedRoutes()),
-  provideClientHydration(withEventReplay()),
-  provideEtyma(i18n),
-  provideEtymaAnalog(), // lang, dir, canonical, hreflang
-]`,
   },
-  {
-    id: 'astro',
-    name: 'Astro',
-    install: 'pnpm add @etyma/core @etyma/astro',
-    setup: DEFINE_SAMPLE,
-    usage: `---
-// src/pages/blog.astro
-import { createAstroI18n } from '@etyma/astro';
-import { i18n } from '../i18n';
-
-const etyma = await createAstroI18n(Astro, i18n);
----
-<html lang={etyma.locale} dir={etyma.direction}>
-  <h1>{etyma.t('blog.title')}</h1>
-</html>`,
-  },
+  { id: 'astro', name: 'Astro', install: 'pnpm add @etyma/core @etyma/astro' },
 ];
 
 const PACKAGES: readonly PackageName[] = ['core', 'angular', 'analog', 'astro', 'tooling', 'cli'];
@@ -491,8 +439,8 @@ const PACKAGES: readonly PackageName[] = ['core', 'angular', 'analog', 'astro', 
                 <h3>{{ copy().start.define }}</h3>
               </div>
               <app-code-block
-                [code]="framework.setup"
-                [language]="framework.id === 'astro' ? 'html' : 'typescript'"
+                [code]="samples.define.code"
+                [html]="samples.define.html"
                 [label]="framework.name"
                 [copyLabel]="copy().hero.copy"
                 [copiedLabel]="copy().hero.copied"
@@ -504,8 +452,8 @@ const PACKAGES: readonly PackageName[] = ['core', 'angular', 'analog', 'astro', 
                 <h3>{{ copy().start.use }}</h3>
               </div>
               <app-code-block
-                [code]="framework.usage"
-                [language]="framework.id === 'astro' ? 'html' : 'typescript'"
+                [code]="samples[framework.id].code"
+                [html]="samples[framework.id].html"
                 [label]="framework.name"
                 [copyLabel]="copy().hero.copy"
                 [copiedLabel]="copy().hero.copied"
@@ -728,6 +676,7 @@ export default class HomePage {
   protected readonly remotePattern = 'https://glossa.andersseen.dev/i18n/etyma-www/{locale}.json';
   protected readonly messageCount = contract.keys.length;
   protected readonly frameworks = FRAMEWORKS;
+  protected readonly samples = samples;
   protected readonly packages = PACKAGES;
   protected readonly stack = [
     'Angular',

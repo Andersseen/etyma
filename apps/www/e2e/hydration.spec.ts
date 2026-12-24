@@ -91,7 +91,7 @@ test.describe('hydration', () => {
     });
     page.on('pageerror', error => problems.push(error.message));
 
-    await page.goto('/uk/docs/button');
+    await page.goto('/uk/docs/angular');
     await expect(page.getByTestId('title')).toHaveText(
       'Angular bindings на signals без runtime-церемонії.',
     );

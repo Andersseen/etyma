@@ -28,9 +28,9 @@ test.describe('localized SEO metadata', () => {
   });
 
   test('the canonical URL is absolute and names this page', async ({ page }) => {
-    await page.goto('/uk/docs/button');
+    await page.goto('/uk/docs/angular');
 
-    await expect(canonical(page)).toHaveAttribute('href', `${SITE_ORIGIN}/uk/docs/button`);
+    await expect(canonical(page)).toHaveAttribute('href', `${SITE_ORIGIN}/uk/docs/angular`);
   });
 
   test('every translation of the page is listed, plus x-default', async ({ page }) => {
@@ -45,9 +45,9 @@ test.describe('localized SEO metadata', () => {
   });
 
   test('x-default points at the unprefixed source locale', async ({ page }) => {
-    await page.goto('/uk/docs/button');
+    await page.goto('/uk/docs/angular');
 
-    expect((await alternates(page))['x-default']).toBe(`${SITE_ORIGIN}/docs/button`);
+    expect((await alternates(page))['x-default']).toBe(`${SITE_ORIGIN}/docs/angular`);
   });
 
   test('the alternates on the source-locale page are the same set', async ({ page }) => {
@@ -67,26 +67,26 @@ test.describe('localized SEO metadata', () => {
     await page.goto('/es/docs');
     await expect(canonical(page)).toHaveAttribute('href', `${SITE_ORIGIN}/es/docs`);
 
-    await page.getByTestId('to-button').click();
-    await expect(page).toHaveURL('/es/docs/button');
+    await page.getByTestId('docs-nav-angular').click();
+    await expect(page).toHaveURL('/es/docs/angular');
 
-    await expect(canonical(page)).toHaveAttribute('href', `${SITE_ORIGIN}/es/docs/button`);
+    await expect(canonical(page)).toHaveAttribute('href', `${SITE_ORIGIN}/es/docs/angular`);
     expect(await alternates(page)).toEqual({
-      en: `${SITE_ORIGIN}/docs/button`,
-      es: `${SITE_ORIGIN}/es/docs/button`,
-      uk: `${SITE_ORIGIN}/uk/docs/button`,
-      'x-default': `${SITE_ORIGIN}/docs/button`,
+      en: `${SITE_ORIGIN}/docs/angular`,
+      es: `${SITE_ORIGIN}/es/docs/angular`,
+      uk: `${SITE_ORIGIN}/uk/docs/angular`,
+      'x-default': `${SITE_ORIGIN}/docs/angular`,
     });
   });
 
   test('metadata follows a language switch', async ({ page }) => {
-    await page.goto('/es/docs/button');
+    await page.goto('/es/docs/angular');
 
     await switchLocale(page, 'uk');
-    await expect(page).toHaveURL('/uk/docs/button');
+    await expect(page).toHaveURL('/uk/docs/angular');
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
-    await expect(canonical(page)).toHaveAttribute('href', `${SITE_ORIGIN}/uk/docs/button`);
+    await expect(canonical(page)).toHaveAttribute('href', `${SITE_ORIGIN}/uk/docs/angular`);
   });
 
   test('hydration does not duplicate what the server already rendered', async ({ page }) => {
@@ -121,8 +121,8 @@ test.describe('localized SEO metadata', () => {
     await page.goto('/uk/docs');
     await expect(page).toHaveTitle(/\| Etyma$/);
 
-    await page.getByTestId('to-button').click();
-    await expect(page).toHaveURL('/uk/docs/button');
+    await page.getByTestId('docs-nav-angular').click();
+    await expect(page).toHaveURL('/uk/docs/angular');
 
     await expect(page).toHaveTitle('Angular bindings на signals без runtime-церемонії. | Etyma');
     await expect(page.locator('meta[name="description"]')).toHaveCount(1);
