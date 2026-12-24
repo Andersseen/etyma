@@ -23,8 +23,8 @@ name: Publish
 # Authentication moved in two stages - see RELEASING.md:
 #   0.1.0  used a granular NPM_TOKEN in the protected `npm-publish` environment, because
 #          npm Trusted Publishing cannot be configured for a package that does not exist.
-#   after  OIDC is preferred, with the token revoked once every @etyma package has this
-#          workflow registered as its trusted publisher.
+#   after  OIDC through release.yml, which is the trusted publisher of each package. The
+#          token remains only for a package's first publish.
 
 on:
   workflow_dispatch:
@@ -39,10 +39,9 @@ on:
         default: false
   # Called by release.yml right after it finds nothing left to version - i.e. right after a
   # "release: version packages" pull request has been merged. Kept as its own file, not
-  # inlined into release.yml, because npm's Trusted Publishing binding is keyed to this exact
-  # workflow filename: a called reusable workflow's OIDC token still identifies itself as
-  # `publish.yml`, so the existing binding for @etyma/core, @etyma/angular and @etyma/analog
-  # keeps working without anyone touching npmjs.com.
+  # inlined into release.yml, so it can also be dispatched for a dry run. npm's Trusted
+  # Publishing checks the calling workflow, so the packages trust `release.yml`: a run
+  # dispatched from this file cannot publish with OIDC.
   workflow_call:
     inputs:
       use-oidc:

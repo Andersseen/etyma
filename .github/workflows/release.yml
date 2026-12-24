@@ -7,11 +7,10 @@ name: Release
 # that review is the whole point of Changesets - but nothing after the merge needs a separate
 # manual dispatch.
 #
-# Two jobs, not one, so the actual `npm publish` keeps living in publish.yml under its own
-# name: npm's Trusted Publishing binding for @etyma/core, @etyma/angular and @etyma/analog is
-# keyed to that exact workflow filename, and a called reusable workflow's OIDC token still
-# identifies itself by the *called* file - so this can trigger a publish without anyone
-# touching npmjs.com to re-bind it to a different filename.
+# The publish itself lives in publish.yml, which can also be dispatched for a dry run. npm's
+# Trusted Publishing checks the *calling* workflow, so each package on npmjs.com trusts this
+# file, `release.yml`, and not `publish.yml`:
+# https://docs.npmjs.com/trusted-publishers
 
 on:
   push:
@@ -73,20 +72,12 @@ jobs:
     # The effective permission ceiling for a called reusable workflow is the intersection of
     # what it asks for and what the calling job grants - the top-level `contents: read`
     # above would otherwise cap it. publish.yml's own `publish` job needs `contents: write`
-    # to push tags and open GitHub Releases, and `id-token: write` for OIDC (harmless to
-    # grant even on the token path below).
+    # to push tags and open GitHub Releases, and `id-token: write` for OIDC.
     permissions:
       contents: write
       id-token: write
     uses: ./.github/workflows/publish.yml
     with:
-      # OIDC failed with ENEEDAUTH on the first automatic run - most likely because no
-      # package has an npm Trusted Publisher bound yet (unprovable from this repo; see
-      # RELEASING.md). Using the bootstrap NPM_TOKEN instead needs no npmjs.com
-      # configuration, so the automatic path - the whole point of this workflow - works
-      # today rather than blocking on an account setting only npmjs.com can confirm. Once
-      # Trusted Publisher is bound for every package this releases, flip this back to
-      # `true` and the token can be revoked, per RELEASING.md's "Switching to OIDC".
-      use-oidc: false
+      use-oidc: true
       dry-run: false
     secrets: inherit
