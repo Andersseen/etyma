@@ -1,5 +1,25 @@
 # @etyma/angular
 
+## 1.2.0
+
+### Minor Changes
+
+- [#235](https://github.com/Andersseen/etyma/pull/235) [`bf24934`](https://github.com/Andersseen/etyma/commit/bf249347282f12a505b0c222e364c284f58ac498) Thanks [@Andersseen](https://github.com/Andersseen)! - With `cache` on, `createHttpMessageLoader` keeps the remote's `ETag` and sends it back when it
+  renews a catalog. A remote that answers 304 is not downloaded from again.
+
+- [#231](https://github.com/Andersseen/etyma/pull/231) [`ce90bdd`](https://github.com/Andersseen/etyma/commit/ce90bddea1d1153d1ca0ebe7fd04b8b9f3d1fc0f) Thanks [@Andersseen](https://github.com/Andersseen)! - `createHttpMessageLoader` can now keep a server fast and available when the remote is not. Its
+  new third argument takes `timeoutMs`, `cache` (serve the catalog at hand, renew it after the
+  response, optionally sharing it through `cloudflareCatalogStore()`) and `fallback` (catalogs
+  known since the build). All three are off by default, and existing loaders behave as before.
+  
+  Loaders receive an optional second argument with the platform's `waitUntil`. `@etyma/analog`
+  provides it on Cloudflare; in plain Angular, provide `ETYMA_LOADER_CONTEXT`.
+
+### Patch Changes
+
+- Updated dependencies [[`bf24934`](https://github.com/Andersseen/etyma/commit/bf249347282f12a505b0c222e364c284f58ac498), [`ce90bdd`](https://github.com/Andersseen/etyma/commit/ce90bddea1d1153d1ca0ebe7fd04b8b9f3d1fc0f)]:
+  - @etyma/core@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes

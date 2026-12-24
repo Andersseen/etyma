@@ -1,5 +1,49 @@
 # @etyma/analog
 
+## 1.2.0
+
+### Minor Changes
+
+- [#229](https://github.com/Andersseen/etyma/pull/229) [`3ab8f59`](https://github.com/Andersseen/etyma/commit/3ab8f59350336eacf98f296f14f57fb5be2e04d6) Thanks [@Andersseen](https://github.com/Andersseen)! - Support AnalogJS 3. `withLocalizedRoutes()` needs no change in your application: it now reads
+  the pages from the router instead of importing the `routes` export that Analog 3 removed.
+  AnalogJS 2.6 and later keep working.
+  
+  Routes added with `withExtraRoutes()` are now served under the locale prefixes as well, and a
+  catch-all page no longer hides them.
+
+- [#235](https://github.com/Andersseen/etyma/pull/235) [`bf24934`](https://github.com/Andersseen/etyma/commit/bf249347282f12a505b0c222e364c284f58ac498) Thanks [@Andersseen](https://github.com/Andersseen)! - With `cache` on, `createHttpMessageLoader` keeps the remote's `ETag` and sends it back when it
+  renews a catalog. A remote that answers 304 is not downloaded from again.
+
+- [#233](https://github.com/Andersseen/etyma/pull/233) [`5252225`](https://github.com/Andersseen/etyma/commit/5252225e4f7993258f06400712e6d079b5be6edb) Thanks [@Andersseen](https://github.com/Andersseen)! - Search engines get the truth about URLs that are not pages:
+  
+  - A URL no route matches now answers 404 on the server, without canonical or `hreflang` links.
+    Add the new `notFoundPage` guard to a `[...not-found].page.ts` for the same behaviour.
+  - `/en/docs`, with `en` as the source locale, is an HTTP 301 to `/docs` on the server. It used
+    to answer 200 with the page.
+  - Prerendering without `origin` prints a warning, because those pages name `http://localhost`
+    as their canonical URL.
+
+- [#231](https://github.com/Andersseen/etyma/pull/231) [`ce90bdd`](https://github.com/Andersseen/etyma/commit/ce90bddea1d1153d1ca0ebe7fd04b8b9f3d1fc0f) Thanks [@Andersseen](https://github.com/Andersseen)! - `createHttpMessageLoader` can now keep a server fast and available when the remote is not. Its
+  new third argument takes `timeoutMs`, `cache` (serve the catalog at hand, renew it after the
+  response, optionally sharing it through `cloudflareCatalogStore()`) and `fallback` (catalogs
+  known since the build). All three are off by default, and existing loaders behave as before.
+  
+  Loaders receive an optional second argument with the platform's `waitUntil`. `@etyma/analog`
+  provides it on Cloudflare; in plain Angular, provide `ETYMA_LOADER_CONTEXT`.
+
+### Patch Changes
+
+- [#228](https://github.com/Andersseen/etyma/pull/228) [`136b4be`](https://github.com/Andersseen/etyma/commit/136b4be32878de4cff22b859d65659f486dd3202) Thanks [@Andersseen](https://github.com/Andersseen)! - Fix links to the source locale. Following `<a [routerLink]="i18n.path('/docs', 'en')">` from
+  `/es/docs` moved the URL and `<html lang>` to English but left `i18n.locale()` and every
+  translated text in Spanish; browser back and forward could do the same. The language now
+  always follows the URL being navigated to.
+  
+  `setLocale()` to the source locale no longer changes the language before the navigation: if a
+  guard refuses it, the page stays in the language of its URL.
+- Updated dependencies [[`bf24934`](https://github.com/Andersseen/etyma/commit/bf249347282f12a505b0c222e364c284f58ac498), [`ce90bdd`](https://github.com/Andersseen/etyma/commit/ce90bddea1d1153d1ca0ebe7fd04b8b9f3d1fc0f)]:
+  - @etyma/core@1.2.0
+  - @etyma/angular@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes
