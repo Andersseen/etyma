@@ -204,6 +204,8 @@ const load = createHttpMessageLoader(catalogUrl, undefined, {
   older than `maxAgeMs` (5 minutes by default) is still served, and renewed after the response.
   So an edit shows after `maxAgeMs` and one more visit. Errors are never kept, and an outage is
   retried at most every 30 seconds.
+  If the remote sends an `ETag`, a renewal sends it back and an unchanged catalog (304) is not
+  downloaded again.
 - **`cache.store`** — a second level shared between processes, for a new one to start from.
   `cloudflareCatalogStore()` uses Cloudflare's Cache API; any object with `get` and `set` works.
 - **`fallback`** — catalogs known since the build, normally from

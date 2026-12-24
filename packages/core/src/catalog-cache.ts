@@ -6,6 +6,8 @@ import { flattenMessages, type MessageSource } from './messages.js';
 export interface StoredCatalog {
   readonly messages: MessageSource;
   readonly fetchedAt: number;
+  /** The `ETag` it came with, sent back to ask whether it has changed. */
+  readonly etag?: string | undefined;
 }
 
 /**
@@ -40,7 +42,14 @@ const RETRY_MS = 30_000;
 /** The store is an optimisation; past this a render goes on without it. */
 const STORE_TIMEOUT_MS = 100;
 
-type RequestCatalog = (locale: Locale, url: string) => Promise<MessageSource>;
+/** What the remote answered; the `known` catalog again when it says nothing has changed. */
+export type RequestedCatalog = Pick<StoredCatalog, 'messages' | 'etag'>;
+
+type RequestCatalog = (
+  locale: Locale,
+  url: string,
+  known?: StoredCatalog,
+) => Promise<RequestedCatalog>;
 
 /**
  * Serves the best catalog already at hand and renews it behind the response.
@@ -101,7 +110,7 @@ export function createCatalogCache(
     url: string,
     context: MessageLoaderContext | undefined,
   ): Promise<StoredCatalog> => {
-    const messages = await request(locale, url);
+    const { messages, etag } = await request(locale, url, memory.get(url));
 
     // Returned but not kept: the caller reports what is wrong with it, and the next request
     // asks again.
@@ -109,7 +118,11 @@ export function createCatalogCache(
       return { messages, fetchedAt: 0 };
     }
 
-    const entry = remember(url, { messages, fetchedAt: Date.now() });
+    const entry = remember(url, {
+      messages,
+      fetchedAt: Date.now(),
+      ...(etag !== undefined && { etag }),
+    });
 
     if (store !== undefined) {
       inBackground(store.set(url, entry), context);
@@ -163,7 +176,7 @@ export function createCatalogCache(
     // No cache, only a safety net: ask every time, and use the build's copy if that fails.
     if (options === undefined) {
       try {
-        const messages = await request(locale, url);
+        const { messages } = await request(locale, url);
 
         return built !== undefined && !isCatalog(messages) ? built.messages : messages;
       } catch (error) {

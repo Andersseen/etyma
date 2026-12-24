@@ -2,6 +2,8 @@ import {
   createCatalogCache,
   type CatalogCacheOptions,
   type CatalogFallback,
+  type RequestedCatalog,
+  type StoredCatalog,
 } from './catalog-cache.js';
 import { EtymaError } from './errors.js';
 import type { Locale } from './locale.js';
@@ -101,6 +103,7 @@ interface FetchResponse {
   readonly ok: boolean;
   readonly status: number;
   readonly statusText: string;
+  readonly headers?: { get(name: string): string | null };
   json(): Promise<unknown>;
 }
 
@@ -140,14 +143,19 @@ export function createHttpMessageLoader(
   const { cache, fallback } = options;
   const timeoutMs =
     options.timeoutMs ?? (cache || fallback ? DEFAULT_RENEWAL_TIMEOUT_MS : undefined);
-  const request = (locale: Locale, target: string): Promise<MessageSource> =>
-    fetchCatalog(locale, target, withTimeout(init, timeoutMs));
+  const request = (
+    locale: Locale,
+    target: string,
+    known?: StoredCatalog,
+  ): Promise<RequestedCatalog> => fetchCatalog(locale, target, withTimeout(init, timeoutMs), known);
   const cached = cache || fallback ? createCatalogCache(request, cache, fallback) : undefined;
 
   return (locale, context) => {
     const target = typeof url === 'function' ? url(locale) : url;
 
-    return cached === undefined ? request(locale, target) : cached(locale, target, context);
+    return cached === undefined
+      ? request(locale, target).then(({ messages }) => messages)
+      : cached(locale, target, context);
   };
 }
 
@@ -192,11 +200,32 @@ function withTimeout(
   return { ...init, signal: own ? signals.any([own, limit]) : limit };
 }
 
+/**
+ * Asks for the catalog only if it is no longer the one with this `ETag`.
+ *
+ * Not in a browser: its own HTTP cache already does this, and there the header would add a
+ * CORS preflight that a public catalog endpoint need not answer.
+ */
+function ifChanged(init: HttpLoaderInit | undefined, etag: string): HttpLoaderInit | undefined {
+  if ('document' in globalThis) {
+    return init;
+  }
+
+  const { Headers } = globalThis as unknown as {
+    readonly Headers: new (init: unknown) => { set(name: string, value: string): void };
+  };
+  const headers = new Headers(init?.['headers']);
+  headers.set('if-none-match', etag);
+
+  return { ...init, headers };
+}
+
 async function fetchCatalog(
   locale: Locale,
   url: string,
   init: HttpLoaderInit | undefined,
-): Promise<MessageSource> {
+  known: StoredCatalog | undefined,
+): Promise<RequestedCatalog> {
   const fetch = platformFetch();
   const failed = (cause: unknown): EtymaError =>
     new EtymaError(
@@ -207,9 +236,13 @@ async function fetchCatalog(
   let response: FetchResponse;
 
   try {
-    response = await fetch(url, init);
+    response = await fetch(url, known?.etag === undefined ? init : ifChanged(init, known.etag));
   } catch (cause) {
     throw failed(cause);
+  }
+
+  if (response.status === 304 && known !== undefined) {
+    return known;
   }
 
   if (!response.ok) {
@@ -220,7 +253,9 @@ async function fetchCatalog(
   }
 
   try {
-    return (await response.json()) as MessageSource;
+    const messages = (await response.json()) as MessageSource;
+
+    return { messages, etag: response.headers?.get('etag') ?? undefined };
   } catch (cause) {
     // The time limit covers the body too, and running out of it is not a syntax error.
     if (cause instanceof Error && cause.name === 'TimeoutError') {
