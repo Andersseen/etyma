@@ -1,0 +1,46 @@
+{
+  "name": "etyma-compat-analog-3",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Builds, serves and hydrates a clean Analog 3 application against the packed Etyma tarballs. Not a workspace member: it must resolve the published package, not a symlink.",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "ngc --project tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@analogjs/content": "3.2.1",
+    "@analogjs/router": "3.2.1",
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/platform-server": "22.3.4",
+    "@angular/router": "22.3.4",
+    "@etyma/core": "file:../.tarballs/etyma-core.tgz",
+    "@etyma/angular": "file:../.tarballs/etyma-angular.tgz",
+    "@etyma/analog": "file:../.tarballs/etyma-analog.tgz",
+    "front-matter": "4.0.2",
+    "marked": "18.0.0",
+    "marked-gfm-heading-id": "4.1.4",
+    "marked-highlight": "2.2.4",
+    "marked-mangle": "1.1.14",
+    "prismjs": "1.30.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1"
+  },
+  "devDependencies": {
+    "@analogjs/platform": "3.2.1",
+    "@analogjs/vite-plugin-angular": "3.2.1",
+    "@analogjs/vite-plugin-nitro": "3.2.1",
+    "@angular/build": "22.3.2",
+    "@angular/compiler-cli": "22.3.4",
+    "typescript": "6.0.3",
+    "vite": "8.3.4"
+  },
+  "overrides": {
+    "@etyma/core": "file:../.tarballs/etyma-core.tgz",
+    "@etyma/angular": "file:../.tarballs/etyma-angular.tgz",
+    "@etyma/analog": "file:../.tarballs/etyma-analog.tgz"
+  }
+}

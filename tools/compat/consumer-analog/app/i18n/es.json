@@ -1,0 +1,6 @@
+{
+  "home": { "title": "Inicio" },
+  "docs": { "title": "Documentación" },
+  "changelog": { "title": "Cambios" },
+  "notFound": { "title": "Página no encontrada" }
+}

@@ -1,4 +1,4 @@
-import { provideFileRouter } from '@analogjs/router';
+import { provideFileRouter, withExtraRoutes } from '@analogjs/router';
 import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import {
@@ -66,6 +66,11 @@ function canMatch(route: Route | undefined, path: string): boolean {
   return TestBed.runInInjectionContext(() => guard(route, segments)) as boolean;
 }
 
+/** The pages a branch serves, resolved the way the router would on entering it. */
+function pagesUnder(route: Route): Routes {
+  return TestBed.runInInjectionContext(() => route.loadChildren?.()) as Routes;
+}
+
 describe('withLocalizedRoutes', () => {
   it('serves the page tree under a locale prefix and under the bare path', () => {
     expect(routes[0]?.path).toBe(`:${ETYMA_LOCALE_PARAM}`);
@@ -111,10 +116,71 @@ describe('withLocalizedRoutes', () => {
     expect(routes[1]?.runGuardsAndResolvers).toBe('always');
     expect(routes[2]?.runGuardsAndResolvers).toBe('always');
   });
+});
 
-  it('shares one page tree between the branches, so a page chunk is fetched once', () => {
-    expect(routes[0]?.children).toBe(routes[1]?.children);
-    expect(routes[1]?.children).toBe(routes[2]?.children);
+describe('the pages behind each branch', () => {
+  const page = (path: string): Route => ({ path, children: [] });
+
+  /** Registers `files` where Analog puts its file-based routes: after everything else. */
+  function branches(files: Routes, extra: Routes): Routes {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideEtyma(definition),
+        provideFileRouter(withLocalizedRoutes(), withExtraRoutes(extra)),
+        { provide: ROUTES, multi: true, useFactory: () => files },
+      ],
+    });
+
+    return TestBed.inject(ROUTES).flat().slice(0, 3);
+  }
+
+  it('are the routes the application registered, wherever Analog got them from', () => {
+    const docs = page('docs');
+
+    for (const branch of branches([docs], [])) {
+      expect(pagesUnder(branch)).toContain(docs);
+    }
+  });
+
+  it('include extra routes, so those are localized too', () => {
+    const changelog = page('changelog');
+
+    for (const branch of branches([page('docs')], [changelog])) {
+      expect(pagesUnder(branch)).toContain(changelog);
+    }
+  });
+
+  it('prefer a page file to an extra route with the same path', () => {
+    const file = page('docs');
+    const extra = page('docs');
+    const [branch] = branches([file], [extra]);
+    const pages = pagesUnder(branch!);
+
+    expect(pages.indexOf(file)).toBeLessThan(pages.indexOf(extra));
+  });
+
+  it('try a catch-all page last, so it does not hide an extra route', () => {
+    const notFound = page('**');
+    const [branch] = branches([notFound, page('docs')], [page('changelog')]);
+
+    expect(pagesUnder(branch!).at(-1)).toBe(notFound);
+  });
+
+  it('are one page tree shared between the branches, so a page chunk is fetched once', () => {
+    const docs = page('docs');
+    const trees = branches([docs], []).map(pagesUnder);
+
+    expect(trees).toHaveLength(3);
+    for (const tree of trees) {
+      expect(tree.find(route => route.path === 'docs')).toBe(docs);
+    }
+  });
+
+  it('never include the localized branches themselves', () => {
+    for (const branch of branches([page('docs')], [])) {
+      expect(pagesUnder(branch).some(route => route.path === `:${ETYMA_LOCALE_PARAM}`)).toBe(false);
+    }
   });
 });
 

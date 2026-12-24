@@ -119,7 +119,7 @@ other way around, and never reaches past it to `core` directly.
 |                 | Version                                                        |
 | --------------- | -------------------------------------------------------------- |
 | Angular         | 21 (build baseline) and 22 (verified consumer)                 |
-| AnalogJS        | 2.6.x and 2.7.x with Angular 21; 2.7.x with Angular 22         |
+| AnalogJS        | 2.6 to 2.9 with Angular 21; 2.7 and 3.x with Angular 22        |
 | Astro           | 6.x (build baseline) and 7.x (verified consumer, 7.3.5)        |
 | Node            | >= 22.22                                                       |
 | Package manager | pnpm 10.x                                                      |

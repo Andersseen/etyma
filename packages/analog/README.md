@@ -17,7 +17,8 @@ names.
 pnpm add @etyma/core @etyma/angular @etyma/analog
 ```
 
-Requires AnalogJS 2.6.x or 2.7.x on Angular 21. Angular 22 is verified with AnalogJS 2.7.x.
+Works with AnalogJS 2 (2.6 or later) and AnalogJS 3, with the same configuration. Verified with
+AnalogJS 2.6, 2.7 and 2.9 on Angular 21, and with 2.7 and 3.2 on Angular 22.
 
 ## Use
 
@@ -50,9 +51,11 @@ prefixed copy of the same route tree:
 /docs/button      /es/docs/button  /uk/docs/button
 ```
 
-`withLocalizedRoutes()` registers both branches ahead of the file-based routes, sharing one
-`Routes` array rather than a copy, so a lazily loaded page component is fetched once however
-a visitor reached it. Each branch carries a guard that loads and activates the locale
+`withLocalizedRoutes()` registers both branches ahead of the file-based routes, sharing the
+same `Route` objects rather than copies, so a lazily loaded page component is fetched once
+however a visitor reached it. Markdown pages and the routes you add with `withExtraRoutes()`
+are served in every language too; on Analog 3, Markdown pages need its own
+`withContentRoutes()` alongside `withLocalizedRoutes()`. Each branch carries a guard that loads and activates the locale
 _before_ the page renders — which is what makes the server's first output already correct
 and stops a client-side navigation from showing a frame of the previous language.
 
@@ -95,6 +98,17 @@ and is right on localhost, but on a preview deployment (`pr-1-…workers.dev`) t
 and every `hreflang` link then point at the preview itself, which is not what you want
 indexed. `origin` always wins over the request, so it is safe to set everywhere; read it from
 an environment variable if previews should keep their own origin on purpose.
+
+## Etyma or Analog's own i18n
+
+Analog ships `@analogjs/router/i18n`, built on Angular's `$localize`. Choose it if you already
+use Angular's `i18n` attributes and extraction, or want no dependency beyond Angular and
+Analog. It loads one set of translations per page load, so changing language reloads the page,
+and its switcher prefixes every locale, the default one included. Etyma is for the other case:
+messages looked up by typed keys and written in MessageFormat 2, a language change that is an
+ordinary client-side navigation, a source locale without a prefix, and canonical and
+`hreflang` links kept for you. The price is an extra dependency and keys in your templates
+instead of the source text. Use one or the other, not both.
 
 ## API
 

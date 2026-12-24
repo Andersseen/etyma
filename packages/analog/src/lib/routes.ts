@@ -1,12 +1,14 @@
 import { inject } from '@angular/core';
 import {
   Router,
+  ROUTES,
   type CanActivateFn,
   type CanMatchFn,
+  type LoadChildrenCallback,
   type RouterFeatures,
   type Routes,
 } from '@angular/router';
-import { routes as fileRoutes, withExtraRoutes } from '@analogjs/router';
+import { withExtraRoutes } from '@analogjs/router';
 import { EtymaI18n, ETYMA_DEFINITION } from '@etyma/angular';
 import { Location } from '@angular/common';
 
@@ -93,16 +95,19 @@ const activateSourceLocale: CanActivateFn = (_route, state) => {
  * inserts these ahead of the file-based routes, so the prefixed branch is tried first and
  * `/es/docs` cannot be mistaken for a page called `es`.
  *
- * The two branches share one `Routes` array rather than a copy of it, so a lazily loaded
- * page component is fetched once however the visitor reached it.
+ * The page tree - Markdown pages and `withExtraRoutes()` included - is whatever the
+ * application registered with the router, read when a branch is first entered. Analog 2
+ * exports its file-based routes and Analog 3 does not, but both register them in `ROUTES`.
  */
 export function withLocalizedRoutes(): RouterFeatures {
+  const loadPages: LoadChildrenCallback = () => pagesOf(inject(ROUTES), localized);
+
   const localized: Routes = [
     {
       path: `:${ETYMA_LOCALE_PARAM}`,
       canMatch: [isSourceLocalePrefix],
       canActivate: [redirectSourceLocalePrefix],
-      children: fileRoutes,
+      loadChildren: loadPages,
     },
     {
       path: `:${ETYMA_LOCALE_PARAM}`,
@@ -111,15 +116,34 @@ export function withLocalizedRoutes(): RouterFeatures {
       // The prefix changes without the branch being rebuilt when switching between two
       // prefixed locales, so the guard has to run on every navigation, not only the first.
       runGuardsAndResolvers: 'always',
-      children: fileRoutes,
+      loadChildren: loadPages,
     },
     {
       path: '',
       canActivate: [activateSourceLocale],
       runGuardsAndResolvers: 'always',
-      children: fileRoutes,
+      loadChildren: loadPages,
     },
   ];
 
   return withExtraRoutes(localized);
+}
+
+/**
+ * Every route registered with the router except Etyma's own branches.
+ *
+ * Analog registers its file-based routes after any extra ones, so the groups are read last
+ * to first: a page file wins over an extra route with the same path. A catch-all goes to the
+ * very end, or a not-found page would hide every route registered after it.
+ */
+function pagesOf(registered: readonly Routes[], localized: Routes): Routes {
+  const pages = registered
+    .filter(group => group !== localized)
+    .reverse()
+    .flat();
+
+  return [
+    ...pages.filter(route => route.path !== '**'),
+    ...pages.filter(route => route.path === '**'),
+  ];
 }
