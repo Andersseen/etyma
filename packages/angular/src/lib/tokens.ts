@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import type { I18nDefinition, Locale } from '@etyma/core';
+import type { I18nDefinition, Locale, MessageLoaderContext } from '@etyma/core';
 
 /**
  * The validated i18n configuration for this application.
@@ -22,4 +22,14 @@ export const ETYMA_DEFINITION = new InjectionToken<I18nDefinition>('etyma.defini
  */
 export const ETYMA_LOCALE_SWITCH = new InjectionToken<(locale: Locale) => Promise<void>>(
   'etyma.locale-switch',
+);
+
+/**
+ * What this application's message loaders are told about the request being rendered.
+ *
+ * `@etyma/analog` provides it on the server so that a catalog cache can renew itself behind
+ * the response. An application with its own server entry can provide it the same way.
+ */
+export const ETYMA_LOADER_CONTEXT = new InjectionToken<MessageLoaderContext>(
+  'etyma.loader-context',
 );

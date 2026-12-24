@@ -1,3 +1,8 @@
+import {
+  createCatalogCache,
+  type CatalogCacheOptions,
+  type CatalogFallback,
+} from './catalog-cache.js';
 import { EtymaError } from './errors.js';
 import type { Locale } from './locale.js';
 import { flattenMessages, type MessageCatalog, type MessageSource } from './messages.js';
@@ -24,7 +29,22 @@ export type MessageLoaderResult = MessageSource | MessageModule;
  * };
  * ```
  */
-export type MessageLoader = (locale: Locale) => MessageLoaderResult | Promise<MessageLoaderResult>;
+export type MessageLoader = (
+  locale: Locale,
+  context?: MessageLoaderContext,
+) => MessageLoaderResult | Promise<MessageLoaderResult>;
+
+/** What a framework integration can tell a loader about the request it is loading for. */
+export interface MessageLoaderContext {
+  /**
+   * Keeps the server alive until `work` settles, after the response has been sent.
+   *
+   * Cloudflare Workers cancel whatever a request left unfinished, so a catalog renewed in the
+   * background has to be registered here. Absent in a browser and on a long-lived server,
+   * where nothing needs it.
+   */
+  readonly waitUntil?: (work: Promise<unknown>) => void;
+}
 
 /**
  * Unwraps a module namespace, and leaves a plain catalog alone.
@@ -63,8 +83,9 @@ export function toMessageSource(result: unknown, locale: Locale): MessageSource 
 export async function loadMessageCatalog(
   locale: Locale,
   loader: MessageLoader,
+  context?: MessageLoaderContext,
 ): Promise<MessageCatalog> {
-  return flattenMessages(toMessageSource(await loader(locale), locale));
+  return flattenMessages(toMessageSource(await loader(locale, context), locale));
 }
 
 /**
@@ -98,9 +119,9 @@ function platformFetch(): FetchFunction {
  * Loads a catalog over HTTP, from a CDN, a headless CMS, or any endpoint that returns a
  * {@link MessageSource} as JSON.
  *
- * Uses the platform `fetch`, nothing more - no retry, no cache, no auth. An application that
- * needs any of those wraps this or writes its own {@link MessageLoader}; this exists to make
- * the common case - one JSON file per locale, publicly reachable - a one-liner. The result
+ * Uses the platform `fetch`, nothing more: by default every call is a request, which on a
+ * server means one per page render. `options` adds a time limit, a cache and a fallback; an
+ * application that needs retries or auth writes its own {@link MessageLoader}. The result
  * still passes through {@link loadMessageCatalog}'s usual validation: a remote catalog gets
  * no less scrutiny than one bundled locally.
  *
@@ -114,33 +135,98 @@ function platformFetch(): FetchFunction {
 export function createHttpMessageLoader(
   url: string | ((locale: Locale) => string),
   init?: HttpLoaderInit,
+  options: HttpLoaderOptions = {},
 ): MessageLoader {
-  return async locale => {
-    const resolved = typeof url === 'function' ? url(locale) : url;
-    const fetch = platformFetch();
+  const { cache, fallback } = options;
+  const timeoutMs =
+    options.timeoutMs ?? (cache || fallback ? DEFAULT_RENEWAL_TIMEOUT_MS : undefined);
+  const request = (locale: Locale, target: string): Promise<MessageSource> =>
+    fetchCatalog(locale, target, withTimeout(init, timeoutMs));
+  const cached = cache || fallback ? createCatalogCache(request, cache, fallback) : undefined;
 
-    let response: FetchResponse;
+  return (locale, context) => {
+    const target = typeof url === 'function' ? url(locale) : url;
 
-    try {
-      response = await fetch(resolved, init);
-    } catch (cause) {
-      throw new EtymaError(
-        `Failed to fetch message catalog for "${locale}" from "${resolved}": ` +
-          `${cause instanceof Error ? cause.message : String(cause)}.`,
-      );
-    }
-
-    if (!response.ok) {
-      throw new EtymaError(
-        `Failed to fetch message catalog for "${locale}" from "${resolved}": ` +
-          `HTTP ${response.status} ${response.statusText}.`,
-      );
-    }
-
-    try {
-      return (await response.json()) as MessageSource;
-    } catch {
-      throw new EtymaError(`Message catalog for "${locale}" from "${resolved}" is not valid JSON.`);
-    }
+    return cached === undefined ? request(locale, target) : cached(locale, target, context);
   };
+}
+
+/** How {@link createHttpMessageLoader} behaves when the remote is slow, unchanged or down. */
+export interface HttpLoaderOptions {
+  /**
+   * The longest a request may take, body included. Unlimited by default, and 3 seconds as
+   * soon as `cache` or `fallback` is set.
+   */
+  readonly timeoutMs?: number | undefined;
+  /** Keeps loaded catalogs in memory and renews them in the background. Off by default. */
+  readonly cache?: CatalogCacheOptions | undefined;
+  /**
+   * Catalogs to serve when the remote does not answer, normally the ones downloaded during
+   * the build by `etymaCatalogSnapshot` in `@etyma/tooling/vite`.
+   *
+   * With `cache`, they are also what the first render uses instead of waiting.
+   */
+  readonly fallback?: CatalogFallback | undefined;
+}
+
+const DEFAULT_RENEWAL_TIMEOUT_MS = 3_000;
+
+interface AbortSignals {
+  timeout(milliseconds: number): unknown;
+  any(signals: readonly unknown[]): unknown;
+}
+
+/** Adds a time limit to `init`, next to a signal the application may already have set. */
+function withTimeout(
+  init: HttpLoaderInit | undefined,
+  timeoutMs: number | undefined,
+): HttpLoaderInit | undefined {
+  if (timeoutMs === undefined) {
+    return init;
+  }
+
+  const signals = (globalThis as unknown as { readonly AbortSignal: AbortSignals }).AbortSignal;
+  const limit = signals.timeout(timeoutMs);
+  const own = init?.['signal'];
+
+  return { ...init, signal: own ? signals.any([own, limit]) : limit };
+}
+
+async function fetchCatalog(
+  locale: Locale,
+  url: string,
+  init: HttpLoaderInit | undefined,
+): Promise<MessageSource> {
+  const fetch = platformFetch();
+  const failed = (cause: unknown): EtymaError =>
+    new EtymaError(
+      `Failed to fetch message catalog for "${locale}" from "${url}": ` +
+        `${cause instanceof Error ? cause.message : String(cause)}.`,
+    );
+
+  let response: FetchResponse;
+
+  try {
+    response = await fetch(url, init);
+  } catch (cause) {
+    throw failed(cause);
+  }
+
+  if (!response.ok) {
+    throw new EtymaError(
+      `Failed to fetch message catalog for "${locale}" from "${url}": ` +
+        `HTTP ${response.status} ${response.statusText}.`,
+    );
+  }
+
+  try {
+    return (await response.json()) as MessageSource;
+  } catch (cause) {
+    // The time limit covers the body too, and running out of it is not a syntax error.
+    if (cause instanceof Error && cause.name === 'TimeoutError') {
+      throw failed(cause);
+    }
+
+    throw new EtymaError(`Message catalog for "${locale}" from "${url}" is not valid JSON.`);
+  }
 }

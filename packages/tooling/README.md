@@ -40,6 +40,7 @@ re-implementing catalog validation a second way:
 | `etymaRemoteContract()` (`@etyma/tooling/vite`)           | Typed contract generation: remote **source** catalog → a committed TypeScript file of keys and each message's variables.          |
 | `etymaCatalogReload()` (`@etyma/tooling/vite`)            | Dev server: a changed catalog invalidates the modules that import it, so typed keys are not stale until a restart.                |
 | `etymaRemoteValidation()` (`@etyma/tooling/vite`)         | Build-time remote validation: **every** remote catalog → `validateCatalogs()` → the Vite build passes or fails.                   |
+| `etymaCatalogSnapshot()` (`@etyma/tooling/vite`)          | Every remote catalog, downloaded during the build into the server bundle, for when the remote is slow or down.                    |
 | [`etyma validate`](../cli) (`@etyma/cli`)                 | The same engine from a terminal or CI job, for a local directory or a remote URL template.                                        |
 | [`etyma contract`](../cli) (`@etyma/cli`)                 | Typed contract generation for a local JSON source catalog, with the same functions `etymaRemoteContract` uses.                    |
 
@@ -660,6 +661,44 @@ No authentication (headers, tokens, cookies) is supported yet, and credentials i
 rejected. Do not put secrets in the query string either: the URL is printed in errors.
 Outside a Vite build, [`etyma validate --remote`](../cli) runs the same check from CI.
 
+## A copy of the remote catalogs in the server bundle
+
+`etymaCatalogSnapshot` downloads every catalog during `vite build` and compiles them into the
+server bundle, as the default export of `@etyma/tooling/catalogs`. It is what
+`createHttpMessageLoader`'s `fallback` expects: the texts a server uses before it has reached
+the remote, and while the remote is down.
+
+```ts
+// vite.config.ts
+import { etymaCatalogSnapshot } from '@etyma/tooling/vite';
+
+plugins: [
+  etymaCatalogSnapshot({ remote: I18N_PROJECT.remote, locales: I18N_PROJECT.locales }),
+],
+```
+
+```ts
+// src/i18n/i18n.ts
+import fallback from '@etyma/tooling/catalogs';
+
+const load = createHttpMessageLoader(catalogUrl, undefined, { cache: {}, fallback });
+```
+
+| Option    | Type                | Meaning                                                            |
+| --------- | ------------------- | ------------------------------------------------------------------ |
+| `remote`  | `string`            | URL template containing `{locale}`, as in `etymaRemoteValidation`. |
+| `locales` | `readonly string[]` | Every locale to download, the source locale included.              |
+| `timeout` | `number`            | Per-request timeout in milliseconds. Defaults to `10000`.          |
+
+- **The browser never receives the copy.** In the client bundle, in the dev server and without
+  the plugin, the module is empty.
+- **A catalog that cannot be downloaded fails the build**, rather than ship a server with no
+  safety net.
+- **Nothing is written to your repository.** Each build carries the catalogs of that moment.
+
+What the cache and the fallback do at runtime is in the
+[`@etyma/core` README](../core#remote-catalogs-on-a-server).
+
 ## Recommended setup for a remote-catalog project
 
 A remote-catalog project states the same three facts to three consumers — the runtime
@@ -802,7 +841,7 @@ Deliberately not implemented yet:
 - **No filesystem or network access of its own beyond `@etyma/tooling/vite`.** The main entry
   point, and `@etyma/tooling/source`, operate only on values already in memory; `@etyma/tooling/vite` is the one
   deliberate, scoped exception — `etymaRemoteContract` reads and writes exactly one file and
-  fetches one catalog, `etymaRemoteValidation` fetches catalogs and writes nothing. Directory
+  fetches one catalog, `etymaRemoteValidation` and `etymaCatalogSnapshot` fetch catalogs and write nothing. Directory
   discovery, `*.json` reading and writing a local contract live in [`@etyma/cli`](../cli),
   which builds on this engine
   rather than duplicating it. A future MCP

@@ -26,7 +26,15 @@ const intendedEntryPoints = {
   '@etyma/angular': ['.', './package.json'],
   '@etyma/analog': ['.', './package.json'],
   '@etyma/astro': ['.', './package.json'],
-  '@etyma/tooling': ['.', './vite', './source', './angular', './astro', './package.json'],
+  '@etyma/tooling': [
+    '.',
+    './vite',
+    './catalogs',
+    './source',
+    './angular',
+    './astro',
+    './package.json',
+  ],
   '@etyma/cli': ['./package.json'],
 };
 
@@ -256,7 +264,7 @@ try {
     },
   );
 
-  check('@etyma/tooling/vite ships both Vite plugins, and the main entry reaches neither', () => {
+  check('@etyma/tooling/vite ships its Vite plugins, and the main entry reaches neither', () => {
     const manifest = manifestOf(tooling.tarball);
     const files = contentsOf(tooling.tarball);
     const vite = manifest.exports?.['./vite'];
@@ -267,7 +275,7 @@ try {
     );
 
     const declarations = readFileSync(join(tooling.extracted, 'dist/vite.d.ts'), 'utf8');
-    for (const name of ['etymaRemoteContract', 'etymaRemoteValidation']) {
+    for (const name of ['etymaRemoteContract', 'etymaRemoteValidation', 'etymaCatalogSnapshot']) {
       assert(declarations.includes(name), `dist/vite.d.ts does not declare ${name}`);
     }
 

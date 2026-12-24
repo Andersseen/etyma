@@ -11,6 +11,11 @@ import {
   renderContractModule,
 } from './generate-contract.js';
 
+export { etymaCatalogSnapshot } from './catalog-snapshot.js';
+export type {
+  EtymaCatalogSnapshotOptions,
+  EtymaCatalogSnapshotPlugin,
+} from './catalog-snapshot.js';
 export { etymaCatalogReload } from './catalog-reload.js';
 export type { EtymaCatalogReloadOptions, EtymaCatalogReloadPlugin } from './catalog-reload.js';
 export { etymaRemoteValidation } from './remote-validation.js';

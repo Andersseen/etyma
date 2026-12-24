@@ -84,14 +84,14 @@ hydration fix it later. Etyma keeps those pieces in one contract:
 
 ## Packages
 
-| Package                              | What it is                                                                                                                                                                                                                       | Depends on                      |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| [`@etyma/core`](packages/core)       | The portable engine: catalogs, MessageFormat 2, locale routing, lazy loading. No framework, no DOM, no Node built-ins.                                                                                                           | `messageformat`                 |
-| [`@etyma/angular`](packages/angular) | Signal-native Angular bindings: `provideEtyma`, `injectI18n`, `injectT`, SSR transfer state.                                                                                                                                     | `@etyma/core`, Angular 21 or 22 |
-| [`@etyma/analog`](packages/analog)   | The AnalogJS integration: locale-prefixed routes, request-scoped SSR, localized `<head>`.                                                                                                                                        | `@etyma/angular`, Analog 2.x    |
-| [`@etyma/astro`](packages/astro)     | The Astro integration: request/render-scoped translation on top of Astro's own i18n routing. No Angular, no Analog. Versions independently.                                                                                      | `@etyma/core`, Astro 6.x or 7.x |
-| [`@etyma/tooling`](packages/tooling) | Development-time catalog validation: key parity, MessageFormat 2 syntax, external variable contracts, as diagnostics. Static JS/TS message-usage analysis under `/source`. Vite plugins under `/vite`. Not a runtime dependency. | `@etyma/core`                   |
-| [`@etyma/cli`](packages/cli)         | The `etyma` binary. `validate` checks catalogs, `contract` generates typed contracts, and `analyze` reports static JS/TS message usage. Not a runtime dependency.                                                                | `@etyma/tooling`                |
+| Package                              | What it is                                                                                                                                                                                                                       | Depends on                          |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| [`@etyma/core`](packages/core)       | The portable engine: catalogs, MessageFormat 2, locale routing, lazy loading. No framework, no DOM, no Node built-ins.                                                                                                           | `messageformat`                     |
+| [`@etyma/angular`](packages/angular) | Signal-native Angular bindings: `provideEtyma`, `injectI18n`, `injectT`, SSR transfer state.                                                                                                                                     | `@etyma/core`, Angular 21 or 22     |
+| [`@etyma/analog`](packages/analog)   | The AnalogJS integration: locale-prefixed routes, request-scoped SSR, localized `<head>`.                                                                                                                                        | `@etyma/angular`, Analog 2.x or 3.x |
+| [`@etyma/astro`](packages/astro)     | The Astro integration: request/render-scoped translation on top of Astro's own i18n routing. No Angular, no Analog. Versions independently.                                                                                      | `@etyma/core`, Astro 6.x or 7.x     |
+| [`@etyma/tooling`](packages/tooling) | Development-time catalog validation: key parity, MessageFormat 2 syntax, external variable contracts, as diagnostics. Static JS/TS message-usage analysis under `/source`. Vite plugins under `/vite`. Not a runtime dependency. | `@etyma/core`                       |
+| [`@etyma/cli`](packages/cli)         | The `etyma` binary. `validate` checks catalogs, `contract` generates typed contracts, and `analyze` reports static JS/TS message usage. Not a runtime dependency.                                                                | `@etyma/tooling`                    |
 
 The dependency direction is one-way and enforced by ESLint as well as by the manifests:
 `core` knows nothing about Angular or Astro, `angular` knows nothing about Analog, `astro`
@@ -594,6 +594,39 @@ Every locale needs a loader, including the source locale — the inverse of `def
 the source locale must not have one. `provideEtyma(i18n)`, `injectI18n`, `t()`, SSR, hydration
 and locale switching all work exactly as they do in static mode: the whole runtime reads the
 same `I18nDefinition` shape regardless of how it was built.
+
+**On a server, plan for the remote being slow or down.** As written above, every page render
+asks the remote for its catalogs and waits for them: a slow endpoint slows every page, and one
+that is down makes the page fail. Give the loader a cache and a copy taken during the build, and
+no visitor waits for the remote:
+
+```ts
+// src/app/i18n/i18n.ts
+import { cloudflareCatalogStore, createHttpMessageLoader } from '@etyma/core';
+import fallback from '@etyma/tooling/catalogs';
+
+const load = createHttpMessageLoader(locale => `${base}/${locale}.json`, undefined, {
+  cache: { maxAgeMs: 5 * 60_000, store: cloudflareCatalogStore() },
+  fallback,
+});
+```
+
+```ts
+// vite.config.ts
+import { etymaCatalogSnapshot } from '@etyma/tooling/vite';
+
+plugins: [
+  etymaCatalogSnapshot({
+    remote: 'https://cdn.example.com/i18n/{locale}.json',
+    locales: ['en', 'es', 'uk'],
+  }),
+],
+```
+
+A page is then rendered with the newest catalog at hand, and one older than `maxAgeMs` is
+renewed after the response, so an edit shows after that time and one more visit. What each part
+does, and what it costs, is in the
+[`@etyma/core` README](packages/core#remote-catalogs-on-a-server).
 
 **Why `contract` exists:** TypeScript cannot infer literal translation keys from JSON fetched
 only at runtime — there is no static object for `MessageKey` to read a shape from. Etyma

@@ -59,10 +59,20 @@ export {
   createHttpMessageLoader,
   loadMessageCatalog,
   type HttpLoaderInit,
+  type HttpLoaderOptions,
   type MessageLoader,
+  type MessageLoaderContext,
   type MessageLoaderResult,
   type MessageModule,
 } from './loader.js';
+
+export {
+  cloudflareCatalogStore,
+  type CatalogCacheOptions,
+  type CatalogFallback,
+  type CatalogStore,
+  type StoredCatalog,
+} from './catalog-cache.js';
 
 export {
   createTranslator,

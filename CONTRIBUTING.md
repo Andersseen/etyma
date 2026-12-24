@@ -67,6 +67,10 @@ those imports, the design is in the wrong layer.
 currentLocale = 'en'` at module scope leaks between two requests rendering two languages at
 the same moment, and no test in the repository would notice.
 
+The one exception is the contents of remote catalogs, in `packages/core/src/catalog-cache.ts`:
+they are the same for every visitor. It keeps resolved values only - a Cloudflare Worker cannot
+await what another request started - and never a locale, a promise or an error.
+
 **A translation is text.** Nothing in the normal rendering path may go near `innerHTML`. A
 message that needs structure comes back as MessageFormat 2 parts.
 

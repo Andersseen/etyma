@@ -251,7 +251,8 @@ export const i18n = defineRemoteI18n({
 For a static build, each remote catalog is fetched once, at build time, by the first page
 that needs it - see [Prerendered pages share catalogs](#prerendered-pages-share-catalogs). For
 a server-rendered route, it is fetched per request through the normal Etyma catalog
-registry.
+registry, unless the loader has a
+[cache](../core#remote-catalogs-on-a-server).
 
 To generate the typed `contract` and validate every remote catalog during `astro build`,
 declare `@etyma/tooling/vite`'s `etymaRemoteContract` and `etymaRemoteValidation` under

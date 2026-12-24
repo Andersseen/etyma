@@ -28,7 +28,7 @@ import {
   type TextDirection,
 } from '@etyma/core';
 
-import { ETYMA_DEFINITION, ETYMA_LOCALE_SWITCH } from './tokens.js';
+import { ETYMA_DEFINITION, ETYMA_LOADER_CONTEXT, ETYMA_LOCALE_SWITCH } from './tokens.js';
 
 /**
  * Translates a key in the active locale. Reading it in a template subscribes to the locale.
@@ -142,6 +142,7 @@ export class EtymaI18n<
         }
       },
       onContractDrift: developmentContractDriftReporter(),
+      loaderContext: inject(ETYMA_LOADER_CONTEXT, { optional: true }) ?? undefined,
     });
 
     this.registry = registry;
