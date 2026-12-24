@@ -133,3 +133,90 @@ test.describe('switching language', () => {
     await expect(page.getByTestId('switch-en')).toHaveAttribute('aria-pressed', 'false');
   });
 });
+
+/**
+ * The URL, `<html lang>`, `i18n.locale()` and the translated text are written by different
+ * parts of the stack, so a stale locale can leave some of them right and others wrong.
+ * `aria-pressed` on the switcher is `i18n.locale()` as a template sees it.
+ */
+async function expectDocsIn(page: Page, locale: 'en' | 'es' | 'uk') {
+  const expected = {
+    en: { path: '/docs', title: 'Documentation' },
+    es: { path: '/es/docs', title: 'Documentación' },
+    uk: { path: '/uk/docs', title: 'Документація' },
+  }[locale];
+
+  await expect(page).toHaveURL(expected.path);
+  await expect(title(page)).toHaveText(expected.title);
+  await expect(page.locator('html')).toHaveAttribute('lang', locale);
+
+  for (const other of ['en', 'es', 'uk']) {
+    await expect(page.getByTestId(`switch-${other}`)).toHaveAttribute(
+      'aria-pressed',
+      String(other === locale),
+    );
+  }
+}
+
+test.describe('switching language with a plain link', () => {
+  test('from a prefixed locale to the source locale', async ({ page }) => {
+    await page.goto('/es/docs');
+    await expectDocsIn(page, 'es');
+
+    await page.getByTestId('link-en').click();
+
+    await expectDocsIn(page, 'en');
+  });
+
+  test('from the source locale to a prefixed locale', async ({ page }) => {
+    await page.goto('/docs');
+    await expectDocsIn(page, 'en');
+
+    await page.getByTestId('link-es').click();
+
+    await expectDocsIn(page, 'es');
+  });
+
+  test('between two prefixed locales', async ({ page }) => {
+    await page.goto('/es/docs');
+
+    await page.getByTestId('link-uk').click();
+
+    await expectDocsIn(page, 'uk');
+  });
+
+  test('back and forward restore the language of each URL', async ({ page }) => {
+    await page.goto('/docs');
+    await page.getByTestId('link-es').click();
+    await expectDocsIn(page, 'es');
+
+    await page.goBack();
+    await expectDocsIn(page, 'en');
+
+    await page.goForward();
+    await expectDocsIn(page, 'es');
+
+    await page.getByTestId('link-en').click();
+    await expectDocsIn(page, 'en');
+
+    await page.goBack();
+    await expectDocsIn(page, 'es');
+
+    await page.goForward();
+    await expectDocsIn(page, 'en');
+  });
+
+  test('a link built after the switch stays in the new language', async ({ page }) => {
+    await page.goto('/es/docs');
+    await page.getByTestId('link-en').click();
+    await expectDocsIn(page, 'en');
+
+    await expect(page.getByTestId('nav-home')).toHaveAttribute('href', '/');
+    await page.getByTestId('nav-home').click();
+
+    await expect(page).toHaveURL('/');
+    await expect(title(page)).toHaveText('Etyma playground');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByTestId('switch-en')).toHaveAttribute('aria-pressed', 'true');
+  });
+});

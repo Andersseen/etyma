@@ -74,6 +74,25 @@ test.describe('hydration', () => {
     expect(requested.filter(path => localeChunk('es').test(path))).toEqual([]);
   });
 
+  test('a prefixed URL is still in its own language once hydration has settled', async ({
+    page,
+  }) => {
+    await page.goto('/es/docs');
+    await page.waitForLoadState('networkidle');
+
+    // Navigating on proves the router has taken over; the first navigation it ran, during
+    // hydration, is the one that could have re-activated the source locale.
+    await page.getByTestId('to-button').click();
+    await expect(page).toHaveURL('/es/docs/button');
+    await page.goBack();
+
+    await expect(page).toHaveURL('/es/docs');
+    await expect(page.getByTestId('title')).toHaveText('Documentación');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.getByTestId('switch-es')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('switch-en')).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('reports no hydration mismatch', async ({ page }) => {
     const problems: string[] = [];
     page.on('console', message => {

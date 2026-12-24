@@ -68,22 +68,17 @@ const activatePrefixedLocale: CanActivateFn = route => {
   return i18n.activate(locale).then(() => true);
 };
 
-/** Restores the source locale when a URL has no prefix. */
+/**
+ * Activates the locale of an unprefixed URL, which is always the source locale.
+ *
+ * Decided from the URL being navigated *to*. `Location` still reports the page being left
+ * while guards run, so consulting it here keeps the old language on the new URL.
+ */
 const activateSourceLocale: CanActivateFn = (_route, state) => {
   const i18n = inject(EtymaI18n);
   const definition = inject(ETYMA_DEFINITION);
-  const location = inject(Location);
 
-  const targetLocale = definition.router.localeOf(state.url);
-  const currentLocale = definition.router.localeOf(location.path());
-  const locale =
-    targetLocale === definition.sourceLocale &&
-    currentLocale !== definition.sourceLocale &&
-    i18n.locale() === currentLocale
-      ? currentLocale
-      : targetLocale;
-
-  return i18n.activate(locale).then(() => true);
+  return i18n.activate(definition.router.localeOf(state.url)).then(() => true);
 };
 
 /**

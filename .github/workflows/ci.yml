@@ -134,10 +134,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Only the browser the suite opens. Installing all three would triple the download
-      # for tests that never use them.
-      - name: Install Chromium
-        run: pnpm --filter @etyma/playground exec playwright install --with-deps chromium
+      # Chromium runs everything; the playground's routing and hydration suites also run in
+      # Firefox and WebKit.
+      - name: Install the browsers
+        run: pnpm --filter @etyma/playground exec playwright install --with-deps chromium firefox webkit
 
       - name: Build the packages
         run: pnpm run build --filter='./packages/*'
