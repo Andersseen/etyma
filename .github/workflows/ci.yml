@@ -98,6 +98,8 @@ jobs:
             'angular-21-analog-26',
             'angular-21',
             'angular-22',
+            'analog-2',
+            'analog-3',
             'astro-6',
             'astro-7',
             'core-large-catalog',
@@ -112,11 +114,17 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The Analog fixtures are served and hydrated, not only built.
+      - name: Install Chromium
+        if: startsWith(matrix.fixture, 'analog-')
+        run: pnpm --filter @etyma/playground exec playwright install --with-deps chromium
+
       # Builds a clean application against the packed tarballs, with npm, outside the
       # workspace, so nothing resolves through a symlink. The matrix covers Angular 21 with
-      # Analog 2.6 and 2.7, Angular 22 with Analog 2.7, and the same static site built
-      # against @etyma/astro on Astro 6 and on Astro 7, plus a framework-free consumer that
-      # type-checks an 836-key generated catalog against the packed @etyma/core.
+      # Analog 2.6 and 2.7, Angular 22 with Analog 2.7, a full Analog application on 2.9 and
+      # on 3, and the same static site built against @etyma/astro on Astro 6 and on Astro 7,
+      # plus a framework-free consumer that type-checks an 836-key generated catalog against
+      # the packed @etyma/core.
       - name: Build the compatibility fixture
         run: pnpm run compat:check ${{ matrix.fixture }}
 

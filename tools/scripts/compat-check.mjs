@@ -13,6 +13,8 @@
  * - angular-21-analog-26: Angular 21, Analog 2.6.x
  * - angular-21: Angular 21, Analog 2.7.x
  * - angular-22: Angular 22, Analog 2.7.x
+ * - analog-2: Analog 2.9.x on Angular 21, built with Vite, served and hydrated
+ * - analog-3: Analog 3.x on Angular 22, the same application, laid out as `create-analog` does
  * - astro-6: Astro 6, `@etyma/astro` (the major its declarations are built against)
  * - astro-7: Astro 7 (Vite 8 / Rolldown), `@etyma/astro`
  * - core-large-catalog: plain `@etyma/core`, no framework, typing a large generated catalog
@@ -40,6 +42,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { packAll, repoRoot } from './pack.mjs';
+import { verifyAnalogFixture } from './verify-analog-fixture.mjs';
 import { verifyAstroFixture } from './verify-astro-fixture.mjs';
 import { verifyCoreFixture } from './verify-core-fixture.mjs';
 
@@ -54,6 +57,12 @@ const tarballs = join(compatRoot, '.tarballs');
  */
 const families = [
   { prefix: 'angular-', consumer: join(compatRoot, 'consumer') },
+  {
+    prefix: 'analog-',
+    consumer: join(compatRoot, 'consumer-analog'),
+    verify: cwd => verifyAnalogFixture(cwd),
+    verified: 'server HTML, hydration and language changes match expectations',
+  },
   {
     prefix: 'astro-',
     consumer: join(compatRoot, 'consumer-astro'),
@@ -195,7 +204,7 @@ for (const { name: fixture, family } of fixtures) {
   }
 
   if (family.verify) {
-    const failures = family.verify(cwd);
+    const failures = await family.verify(cwd);
 
     if (failures.length > 0) {
       console.error(`\n${fixture} built, but its output is wrong:`);
