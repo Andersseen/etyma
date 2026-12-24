@@ -20,7 +20,22 @@ export default defineConfig({
     baseURL,
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Everything runs in Chromium. The routing and hydration suites also run in Firefox and
+  // WebKit, because history navigation and event timing differ between engines and that is
+  // where a stale locale shows up.
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+      testMatch: /(routing|hydration)\.spec\.ts/,
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+      testMatch: /(routing|hydration)\.spec\.ts/,
+    },
+  ],
 
   // The suite runs against the Cloudflare production build under Wrangler, not against the
   // dev server. Server rendering, hydration and the worker runtime are exactly the things

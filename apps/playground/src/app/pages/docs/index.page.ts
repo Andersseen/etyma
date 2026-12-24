@@ -24,6 +24,20 @@ import { injectAppI18n } from '../../i18n/inject';
     <p>
       <a [routerLink]="i18n.path('/docs/themes')" data-testid="to-themes">{{ t('nav.themes') }}</a>
     </p>
+
+    <!-- Plain links, not setLocale(): switching language has to work as an ordinary navigation. -->
+    <ul>
+      @for (locale of i18n.locales; track locale) {
+        <li>
+          <a
+            [routerLink]="i18n.path('/docs', locale)"
+            [attr.data-testid]="'link-' + locale"
+            [attr.hreflang]="locale"
+            >{{ locale }}</a
+          >
+        </li>
+      }
+    </ul>
   `,
 })
 export default class DocsPage {

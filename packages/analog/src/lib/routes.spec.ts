@@ -145,12 +145,13 @@ describe('the prefixed locale guard', () => {
     expect(i18n.t('nav.docs')).toBe('Docs');
   });
 
-  it('does not let a stale source-branch activation override a prefixed request URL', async () => {
+  it('follows the URL being navigated to, not the page being left', async () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         provideEtyma(definition),
         provideFileRouter(withLocalizedRoutes()),
+        // What a browser reports while guards run: the address bar has not moved yet.
         { provide: Location, useValue: { path: () => '/es/docs' } },
       ],
     });
@@ -163,8 +164,8 @@ describe('the prefixed locale guard', () => {
       ((_route: unknown, state: { url: string }) => Promise<boolean>) | undefined;
     await TestBed.runInInjectionContext(() => guard?.({}, { url: '/docs' }));
 
-    expect(i18n.locale()).toBe('es');
-    expect(i18n.t('nav.docs')).toBe('Documentación');
+    expect(i18n.locale()).toBe('en');
+    expect(i18n.t('nav.docs')).toBe('Docs');
   });
 });
 
@@ -205,5 +206,26 @@ describe('the Analog locale switch', () => {
     await spanishSwitch;
 
     expect(navigateByUrl).toHaveBeenCalledOnce();
+  });
+
+  it('leaves the language alone when the navigation to the source locale is refused', async () => {
+    const navigateByUrl = vi.fn(() => Promise.resolve(false));
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideEtyma(definition),
+        provideEtymaAnalog({ seo: false }),
+        { provide: Location, useValue: { path: () => '/es/docs' } },
+        { provide: Router, useValue: { navigateByUrl } },
+      ],
+    });
+
+    const i18n = TestBed.inject(EtymaI18n);
+    await i18n.activate('es');
+    await i18n.setLocale('en');
+
+    expect(navigateByUrl).toHaveBeenCalledWith('/docs');
+    expect(i18n.locale()).toBe('es');
   });
 });
