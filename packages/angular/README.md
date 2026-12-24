@@ -63,7 +63,7 @@ with no argument works too; the keys are then plain strings.
   `load`, `activate` and `setLocale`.
 
 **Advanced: integration tokens.** Applications do not need these; a routing integration does.
-`@etyma/analog` is built on exactly these two, and a custom router integration can be too.
+`@etyma/analog` is built on exactly these, and a custom router integration can be too.
 
 - `ETYMA_DEFINITION` — the `I18nDefinition` given to `provideEtyma()`. Inject it where the
   definition is needed without creating the service, such as a route guard deciding whether a
@@ -71,6 +71,9 @@ with no argument works too; the keys are then plain strings.
 - `ETYMA_LOCALE_SWITCH` — a `(locale) => Promise<void>` that `setLocale()` delegates to when
   provided. Provide one to make switching language a navigation in your own routing scheme,
   as `provideEtymaAnalog()` does; without it, `setLocale()` is `activate()`.
+- `ETYMA_LOADER_CONTEXT` — what message loaders are told about the request being rendered:
+  `{ waitUntil }`, so a [catalog cache](../core#remote-catalogs-on-a-server) can renew itself
+  after the response on a platform such as Cloudflare Workers.
 
 ## Server rendering
 

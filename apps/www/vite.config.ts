@@ -1,5 +1,9 @@
 import analog from '@analogjs/platform';
-import { etymaRemoteContract, etymaRemoteValidation } from '@etyma/tooling/vite';
+import {
+  etymaCatalogSnapshot,
+  etymaRemoteContract,
+  etymaRemoteValidation,
+} from '@etyma/tooling/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
 
@@ -40,6 +44,7 @@ export default defineConfig(({ mode }) => ({
             sourceLocale: I18N_PROJECT.sourceLocale,
             allowedMissingKeys: ['docs.sourceOnly'],
           }),
+          etymaCatalogSnapshot({ remote: I18N_PROJECT.remote, locales: I18N_PROJECT.locales }),
         ]),
     tailwindcss(),
     analog({

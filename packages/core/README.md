@@ -115,8 +115,11 @@ framework adapter, a validator, a code generator — and most applications never
   listed param is a `MessageParamValue`. A field this version does not know is ignored at
   runtime and is a compile error, so a contract from a newer generator fails by naming the
   field. (Before 0.5 it took three positional arguments; regenerate such a contract.)
-- `createHttpMessageLoader(url, init?)` — a `MessageLoader` that fetches one JSON catalog per
-  locale with the platform `fetch`.
+- `createHttpMessageLoader(url, init?, options?)` — a `MessageLoader` that fetches one JSON
+  catalog per locale with the platform `fetch`. `options` takes `timeoutMs`, `cache` and
+  `fallback`; see [Remote catalogs on a server](#remote-catalogs-on-a-server).
+- `cloudflareCatalogStore()` — a `cache.store` shared by the Workers of one Cloudflare data
+  center. Does nothing anywhere else.
 
 **Types**
 
@@ -177,6 +180,51 @@ MessageParamsMap>` knows no key requires params, so the requiring set is `never`
 same for `defineI18n` and `defineRemoteI18n` definitions, and with Angular's `injectT` and
 Astro's `etyma.t`.
 
+### Remote catalogs on a server
+
+`createHttpMessageLoader(url)` alone asks the remote on every page render, and the page waits
+for the answer. That is fine for a static build and in a browser. On a server it means every
+page is as slow as the remote, and fails when the remote does. Three options change that, each
+off unless you set it:
+
+```ts
+import { cloudflareCatalogStore, createHttpMessageLoader } from '@etyma/core';
+import fallback from '@etyma/tooling/catalogs';
+
+const load = createHttpMessageLoader(catalogUrl, undefined, {
+  timeoutMs: 3_000,
+  cache: { maxAgeMs: 5 * 60_000, store: cloudflareCatalogStore() },
+  fallback,
+});
+```
+
+- **`timeoutMs`** — the longest one request may take, body included. No limit by default, and
+  3 seconds once `cache` or `fallback` is set.
+- **`cache`** — keeps loaded catalogs in memory, for as long as the server process lives. One
+  older than `maxAgeMs` (5 minutes by default) is still served, and renewed after the response.
+  So an edit shows after `maxAgeMs` and one more visit. Errors are never kept, and an outage is
+  retried at most every 30 seconds.
+- **`cache.store`** — a second level shared between processes, for a new one to start from.
+  `cloudflareCatalogStore()` uses Cloudflare's Cache API; any object with `get` and `set` works.
+- **`fallback`** — catalogs known since the build, normally from
+  [`etymaCatalogSnapshot`](../tooling#a-copy-of-the-remote-catalogs-in-the-server-bundle). With
+  `cache`, the first render uses them instead of waiting. Without it, they are only used when a
+  request fails.
+
+What is shared between requests is catalog contents, the same for every visitor. The active
+locale, the translator and everything else stay per request.
+
+Worth knowing before turning the cache on:
+
+- **Without `fallback` or a filled store, the first render of each process still waits**, and
+  fails if the remote is down.
+- **In development you probably want it off**, so an edit shows on reload:
+  `cache: import.meta.env.PROD ? { … } : undefined`.
+- **Cloudflare Workers stop whatever a request left running.** The renewal needs the platform's
+  `waitUntil`, which `@etyma/analog` passes on by itself. Another integration passes it as the
+  loader's second argument, `{ waitUntil }`; in plain Angular, provide `ETYMA_LOADER_CONTEXT`.
+  `@etyma/astro` does not pass it yet.
+
 ### Advanced: adapter and tooling API
 
 What `@etyma/angular`, `@etyma/astro` and `@etyma/tooling` are built from, and what an
@@ -193,7 +241,7 @@ adapter for another framework would be built from too.
 - `createTranslator(input)` — immutable translation bound to one locale and one set of
   catalogs, with fallback to the source locale. `Translator<TKey, TParams>` requires
   params for a key `TParams` records variables for.
-- `loadMessageCatalog(locale, loader)` — runs a loader and normalizes what it returns,
+- `loadMessageCatalog(locale, loader, context?)` — runs a loader and normalizes what it returns,
   including unwrapping the module namespace a dynamic JSON import resolves to.
 - `flattenMessages(source)` — nested catalog to a flat `Map` of dotted keys, throwing on the
   first shape problem; `walkMessageSource(source, onLeaf, onProblem)` is the walk behind it,

@@ -1,7 +1,7 @@
 import type { I18nDefinition } from './define-i18n.js';
 import { EtymaError } from './errors.js';
 import type { Locale } from './locale.js';
-import { loadMessageCatalog } from './loader.js';
+import { loadMessageCatalog, type MessageLoaderContext } from './loader.js';
 import { compareKeys, type MessageCatalog } from './messages.js';
 
 /**
@@ -33,6 +33,8 @@ export interface CatalogRegistryOptions {
    * does not match it, and never called more than once per registry.
    */
   readonly onContractDrift?: ((info: ContractDriftInfo) => void) | undefined;
+  /** Passed to every loader this registry runs. */
+  readonly loaderContext?: MessageLoaderContext | undefined;
 }
 
 /**
@@ -145,7 +147,7 @@ export function createCatalogRegistry(
       );
     }
 
-    const request = loadMessageCatalog(locale, loader)
+    const request = loadMessageCatalog(locale, loader, options.loaderContext)
       .then(catalog => adopt(locale, catalog))
       .finally(() => {
         inFlight.delete(locale);

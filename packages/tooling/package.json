@@ -35,6 +35,10 @@
       "types": "./dist/vite.d.ts",
       "default": "./dist/vite.js"
     },
+    "./catalogs": {
+      "types": "./dist/catalogs.d.ts",
+      "default": "./dist/catalogs.js"
+    },
     "./source": {
       "types": "./dist/source.d.ts",
       "default": "./dist/source.js"

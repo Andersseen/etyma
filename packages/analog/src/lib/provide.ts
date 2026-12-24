@@ -7,9 +7,15 @@ import {
 } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
-import { ETYMA_DEFINITION, ETYMA_LOCALE_SWITCH, EtymaI18n } from '@etyma/angular';
+import {
+  ETYMA_DEFINITION,
+  ETYMA_LOADER_CONTEXT,
+  ETYMA_LOCALE_SWITCH,
+  EtymaI18n,
+} from '@etyma/angular';
 import type { Locale } from '@etyma/core';
 
+import { createLoaderContext } from './loader-context.js';
 import { installLocalizedSeo } from './seo.js';
 
 export interface EtymaAnalogOptions {
@@ -56,6 +62,7 @@ export interface EtymaAnalogOptions {
 export function provideEtymaAnalog(options: EtymaAnalogOptions = {}): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: ETYMA_LOCALE_SWITCH, useFactory: createLocaleSwitch },
+    { provide: ETYMA_LOADER_CONTEXT, useFactory: createLoaderContext },
     provideAppInitializer(() => {
       if (options.seo !== false) {
         installLocalizedSeo(options.origin);
