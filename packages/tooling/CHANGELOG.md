@@ -1,5 +1,18 @@
 # @etyma/tooling
 
+## 1.2.0
+
+### Minor Changes
+
+- [#231](https://github.com/Andersseen/etyma/pull/231) [`ce90bdd`](https://github.com/Andersseen/etyma/commit/ce90bddea1d1153d1ca0ebe7fd04b8b9f3d1fc0f) Thanks [@Andersseen](https://github.com/Andersseen)! - Add the `etymaCatalogSnapshot` Vite plugin and the `@etyma/tooling/catalogs` module: every
+  remote catalog, downloaded during `vite build` into the server bundle and never into the
+  browser's, for `createHttpMessageLoader`'s `fallback`.
+
+### Patch Changes
+
+- Updated dependencies [[`bf24934`](https://github.com/Andersseen/etyma/commit/bf249347282f12a505b0c222e364c284f58ac498), [`ce90bdd`](https://github.com/Andersseen/etyma/commit/ce90bddea1d1153d1ca0ebe7fd04b8b9f3d1fc0f)]:
+  - @etyma/core@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes
