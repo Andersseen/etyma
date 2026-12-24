@@ -22,10 +22,10 @@ test.describe('server-rendered HTML', () => {
   });
 
   test('the response for a Ukrainian URL is already Ukrainian', async ({ request }) => {
-    const html = withoutTransferState(await (await request.get('/uk/docs')).text());
+    const html = withoutTransferState(await (await request.get('/uk/docs/messages')).text());
 
-    expect(html).toContain('Покрито');
-    expect(html).not.toContain('production behaviors are covered');
+    expect(html).toContain('У вас 3 нові повідомлення');
+    expect(html).not.toContain('You have 3 new messages');
   });
 
   test('the source locale is served from the unprefixed URL', async ({ request }) => {
@@ -50,24 +50,24 @@ test.describe('server-rendered HTML', () => {
   });
 
   test('a deep localized route is rendered in its own language', async ({ request }) => {
-    const html = withoutTransferState(await (await request.get('/uk/docs/button')).text());
+    const html = withoutTransferState(await (await request.get('/uk/docs/angular')).text());
 
     expect(html).toContain('Angular bindings на signals без runtime-церемонії.');
-    expect(html).toContain('2026');
+    expect(html).toContain('Технічна документація доступна англійською.');
   });
 
   test('plural categories are chosen by the language of the page', async ({ request }) => {
-    const ukrainian = withoutTransferState(await (await request.get('/uk/docs')).text());
+    const ukrainian = withoutTransferState(await (await request.get('/uk/docs/messages')).text());
 
     // Ukrainian has one/few/many where English has one/other. Getting all three right is
     // what using MessageFormat 2 rather than a hand-rolled plural rule buys.
-    expect(ukrainian).toContain('Покрито 1 production-поведінку.');
-    expect(ukrainian).toContain('Покрито 3 production-поведінки.');
-    expect(ukrainian).toContain('Покрито 12 production-поведінок.');
+    expect(ukrainian).toContain('У вас 1 нове повідомлення');
+    expect(ukrainian).toContain('У вас 3 нові повідомлення');
+    expect(ukrainian).toContain('У вас 12 нових повідомлень');
   });
 
   test('a key missing from a translation falls back to the source catalog', async ({ request }) => {
-    const spanish = withoutTransferState(await (await request.get('/es/docs')).text());
+    const spanish = withoutTransferState(await (await request.get('/es/docs/messages')).text());
 
     expect(spanish).toContain('This sentence exists only in the source catalog');
   });

@@ -8,6 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
 
 import { catalogUrl, I18N_PROJECT } from './src/app/i18n/project.js';
+import { siteContent } from './vite/site.js';
 
 /**
  * Cloudflare Pages deploys one directory, and everything has to be inside it.
@@ -46,6 +47,7 @@ export default defineConfig(({ mode }) => ({
           }),
           etymaCatalogSnapshot({ remote: I18N_PROJECT.remote, locales: I18N_PROJECT.locales }),
         ]),
+    siteContent(),
     tailwindcss(),
     analog({
       ssr: true,
@@ -61,7 +63,7 @@ export default defineConfig(({ mode }) => ({
     globals: false,
     environment: 'jsdom',
     setupFiles: ['vitest.setup.ts'],
-    include: ['src/**/*.spec.ts'],
+    include: ['{src,vite,recipes}/**/*.spec.ts'],
     reporters: ['default'],
   },
 }));

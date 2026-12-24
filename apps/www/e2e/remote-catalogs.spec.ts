@@ -27,6 +27,8 @@ let asked: string[];
 let remote: Server;
 let worker: ChildProcess;
 let dir: string;
+/** Everything the Worker has printed. */
+let log: string;
 
 test.describe('remote catalogs', () => {
   test.skip(
@@ -68,8 +70,12 @@ test.describe('remote catalogs', () => {
         ...['--port', String(PORT), '--persist-to', join(dir, 'state')],
         ...['--compatibility-date', '2025-11-01', '--compatibility-flags', 'nodejs_compat'],
       ],
-      { cwd: dir, stdio: 'ignore' },
+      { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] },
     );
+    log = '';
+    for (const stream of [worker.stdout, worker.stderr]) {
+      stream?.on('data', (chunk: Buffer) => (log += chunk.toString()));
+    }
     // A static file, so the page each test asks for is the first this Worker renders.
     await expect
       .poll(
@@ -148,7 +154,7 @@ test.describe('remote catalogs', () => {
     const texts: Record<string, string> = {
       '/docs': 'The source locale stays unprefixed',
       '/es/docs': 'Define i18n una vez',
-      '/uk/docs': 'Покрито',
+      '/uk/docs': 'Джерельна мова лишається',
     };
 
     for (const { path, html } of pages) {
@@ -158,5 +164,16 @@ test.describe('remote catalogs', () => {
         expect(body.includes(text), `${path} contains the text of ${own}`).toBe(own === path);
       }
     }
+  });
+
+  test('rendering a page needs nothing only a browser has', async () => {
+    // Angular's `afterNextRender` ran on the server too, and the home page asked for `window`.
+    // The page came out right, so nothing but this log ever said so.
+    for (const path of ['/', '/es', '/uk/docs/messages', '/']) {
+      expect((await get(path)).status).toBe(200);
+    }
+
+    await expect.poll(() => log).toContain('/uk/docs/messages');
+    expect(log).not.toMatch(/ReferenceError|is not defined/);
   });
 });

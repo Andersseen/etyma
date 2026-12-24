@@ -124,6 +124,11 @@ indexed. Pages prerendered by the build have no real request and would name
 `http://localhost`; the build prints a warning. `origin` always wins over the request, so it is safe to set everywhere; read it from
 an environment variable if previews should keep their own origin on purpose.
 
+### Sitemap and the browser's language
+
+A sitemap with every language, and a first visit sent to the language of the browser, are short
+enough to copy: see the [recipes](https://etyma.andersseen.dev/docs/recipes).
+
 ## Etyma or Analog's own i18n
 
 Analog ships `@analogjs/router/i18n`, built on Angular's `$localize`. Choose it if you already

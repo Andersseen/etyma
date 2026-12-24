@@ -307,6 +307,8 @@ client navigation and locale switching: `<html lang>`, `dir`, canonical, every `
 alternate and `x-default`. URLs with no page get neither, and answer 404; see
 [pages that do not exist](packages/analog#pages-that-do-not-exist).
 
+## Writing messages
+
 A message is a MessageFormat 2 pattern:
 
 ```json
@@ -751,6 +753,7 @@ packages/analog      @etyma/analog
 packages/astro       @etyma/astro - the Astro integration, independent of the runtime trio
 packages/tooling     @etyma/tooling - development-time catalog validation
 packages/cli         @etyma/cli - the `etyma` binary, built on @etyma/tooling
+docs                 Recipes, published on the website with the READMEs
 tools/compat         Clean Angular, Analog, Astro and plain-core consumers, built against packed tarballs
 tools/scripts        Package validation and compatibility runners
 ```
