@@ -69,7 +69,10 @@
     "site.footer.issues": "Issues",
     "site.nav.menu": "Menu",
     "site.nav.start": "Quick start",
-    "site.nav.faq": "FAQ"
+    "site.nav.faq": "FAQ",
+    "site.notFound.title": "Page not found",
+    "site.notFound.body": "There is nothing at this address. It may have moved, or the link may be wrong.",
+    "site.notFound.home": "Go to the home page"
   },
   "es": {
     "site.seo.description": "Etyma es un toolkit de i18n tipado para Angular, AnalogJS y Astro: MessageFormat 2, URLs localizadas, SSR traducido e hidratación sin parpadeos de idioma.",
@@ -141,7 +144,10 @@
     "site.footer.issues": "Issues",
     "site.nav.menu": "Menú",
     "site.nav.start": "Inicio rápido",
-    "site.nav.faq": "FAQ"
+    "site.nav.faq": "FAQ",
+    "site.notFound.title": "Página no encontrada",
+    "site.notFound.body": "No hay nada en esta dirección. Puede que haya cambiado o que el enlace esté mal.",
+    "site.notFound.home": "Ir al inicio"
   },
   "uk": {
     "site.seo.description": "Etyma — типізований i18n-тулкіт для Angular, AnalogJS і Astro: MessageFormat 2, локалізовані URL, перекладений SSR і гідратація без мерехтіння мови.",
@@ -213,6 +219,9 @@
     "site.footer.issues": "Issues",
     "site.nav.menu": "Меню",
     "site.nav.start": "Швидкий старт",
-    "site.nav.faq": "FAQ"
+    "site.nav.faq": "FAQ",
+    "site.notFound.title": "Сторінку не знайдено",
+    "site.notFound.body": "За цією адресою нічого немає. Можливо, сторінку перенесено або посилання хибне.",
+    "site.notFound.home": "На головну"
   }
 }

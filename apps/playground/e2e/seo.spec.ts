@@ -104,3 +104,37 @@ test.describe('localized SEO metadata', () => {
     expect(html).toContain(`hreflang="x-default" href="${baseURL}/docs"`);
   });
 });
+
+test.describe('URLs that are not pages', () => {
+  for (const [path, lang, title] of [
+    ['/missing', 'en', 'Page not found'],
+    ['/es/docs/missing', 'es', 'Página no encontrada'],
+    ['/uk/missing', 'uk', 'Сторінку не знайдено'],
+  ] as const) {
+    test(`${path} is a translated 404 that claims no canonical URL`, async ({ request, page }) => {
+      const response = await request.get(path);
+      const html = await response.text();
+
+      expect(response.status()).toBe(404);
+      expect(html).toContain(title);
+      expect(html).not.toMatch(/<link[^>]+(canonical|hreflang)/);
+
+      // Hydration must not put back what the server left out.
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await expect(page.getByTestId('title')).toHaveText(title);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('link[rel="canonical"], link[hreflang]')).toHaveCount(0);
+
+      await page.getByTestId('to-home').click();
+      await expect(page).toHaveURL(lang === 'en' ? '/' : `/${lang}`);
+      await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+    });
+  }
+
+  test('the source-locale prefix is an HTTP redirect', async ({ request }) => {
+    const response = await request.get('/en/docs?tab=api', { maxRedirects: 0 });
+
+    expect(response.status()).toBe(301);
+    expect(response.headers()['location']).toBe('/docs?tab=api');
+  });
+});

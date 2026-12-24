@@ -4,6 +4,7 @@ import { ETYMA_DEFINITION } from '@etyma/angular';
 import type { I18nDefinition, Locale } from '@etyma/core';
 
 import { injectCurrentUrl } from './current-url.js';
+import { MISSING_URL } from './missing-page.js';
 import { resolveOrigin } from './origin.js';
 
 /** Marks the elements Etyma owns, so it updates them instead of adding more. */
@@ -32,6 +33,7 @@ export function installLocalizedSeo(origin: string | undefined): void {
   const definition = inject(ETYMA_DEFINITION);
   const location = inject(Location);
   const currentUrl = injectCurrentUrl();
+  const missingUrl = inject(MISSING_URL);
   const resolvedOrigin = resolveOrigin(origin);
 
   /**
@@ -53,6 +55,15 @@ export function installLocalizedSeo(origin: string | undefined): void {
     const root = document.documentElement;
     root.setAttribute('lang', locale);
     root.setAttribute('dir', definition.directionOf(locale));
+
+    // Naming a page that does not exist, and three translations of it, invites a search engine
+    // to index all four.
+    const missing = missingUrl();
+    if (missing !== undefined && pathnameOf(missing) === path) {
+      first(document, 'link[rel="canonical"]')?.remove();
+      setAlternates(document, []);
+      return;
+    }
 
     setCanonical(document, absolute(path));
     setAlternates(document, alternatesFor(definition, bare, absolute));
