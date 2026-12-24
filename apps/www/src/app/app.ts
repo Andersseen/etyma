@@ -34,6 +34,7 @@ import { LmnLanguageIcon } from 'lumen-icons/language';
 import { LmnMoonIcon } from 'lumen-icons/moon';
 import { LmnSunIcon } from 'lumen-icons/sun';
 
+import { DOC_PAGES } from './content/docs-pages';
 import { siteCopy } from './content/site-copy';
 import { injectAppI18n } from './i18n/inject';
 
@@ -76,10 +77,10 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
       <a class="skip-link" href="#main">{{ t('nav.skipToContent') }}</a>
       <header class="site-header">
         <div
-          class="mx-auto flex h-18 w-full max-w-[1680px] items-center gap-4 px-5 sm:px-6 lg:px-10"
+          class="mx-auto flex h-18 w-full max-w-[1680px] items-center gap-2 px-3 sm:gap-4 sm:px-6 lg:px-10"
         >
           <a
-            class="group flex min-w-0 items-center gap-3 text-sm no-underline"
+            class="group flex shrink-0 items-center gap-2 text-sm no-underline sm:gap-3"
             [routerLink]="i18n.path('/')"
             data-testid="brand"
           >
@@ -157,7 +158,7 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
             </volt-navigation-menu-list>
           </volt-navigation-menu>
 
-          <div class="ml-auto flex items-center gap-2">
+          <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
             <volt-button
               variant="outline"
               size="sm"
@@ -165,7 +166,7 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
               [voltDropdownMenu]="mobileMenu"
               placement="bottom-end"
               data-testid="menu-trigger"
-              [attr.aria-label]="copy().nav.menu"
+              [aria-label]="copy().nav.menu"
             >
               <lmn-bars-3 [size]="20" />
             </volt-button>
@@ -184,7 +185,7 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
               size="sm"
               class="theme-trigger"
               data-testid="theme-toggle"
-              [attr.aria-label]="themeAriaLabel()"
+              [aria-label]="themeLabel()"
               (click)="toggleTheme()"
             >
               @if (theme() === 'dark') {
@@ -200,7 +201,7 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
               [voltDropdownMenu]="languageMenu"
               placement="bottom-end"
               data-testid="language-trigger"
-              [attr.aria-label]="t('nav.language')"
+              [aria-label]="t('nav.language')"
             >
               <lmn-globe-alt slot="leading" [size]="16" />
               <span class="hidden sm:inline">{{ nameOf(i18n.locale()) }}</span>
@@ -266,15 +267,16 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
               <span class="brand-mark"><lmn-language [size]="20" /></span>
               <strong>Etyma</strong>
             </a>
-            <p>{{ t('seo.tagline') }}</p>
+            <p>{{ copy().footer.tagline }}</p>
             <p class="legal" data-testid="footer">{{ t('footer.rights', { year: year }) }}</p>
           </div>
 
           <nav class="footer-col" [attr.aria-label]="copy().footer.product">
             <h2>{{ copy().footer.product }}</h2>
             <a [routerLink]="i18n.path('/docs')">{{ t('nav.docs') }}</a>
-            <a [routerLink]="i18n.path('/docs/button')">{{ t('docs.angularLink') }}</a>
-            <a [routerLink]="i18n.path('/docs/themes')">{{ t('docs.analogLink') }}</a>
+            @for (page of footerDocs; track page.id) {
+              <a [routerLink]="i18n.path(page.path)">{{ copy().docs.nav[page.id] }}</a>
+            }
             <a [attr.href]="i18n.path('/') + '#faq'">{{ copy().nav.faq }}</a>
           </nav>
 
@@ -317,9 +319,13 @@ export class App {
   protected readonly i18n = injectAppI18n();
   protected readonly repoUrl = 'https://github.com/Andersseen/etyma';
   protected readonly theme = signal<'dark' | 'light'>('dark');
-  protected readonly themeAriaLabel = computed(() => `Switch to ${this.oppositeTheme()} theme`);
   protected readonly showBackToTop = signal(false);
   protected readonly copy = computed(() => siteCopy(this.i18n.locale()));
+  protected readonly themeLabel = computed(() => {
+    const { darkTheme, lightTheme } = this.copy().nav;
+
+    return this.oppositeTheme() === 'dark' ? darkTheme : lightTheme;
+  });
   protected readonly mobileLinks = computed(() => {
     const home = this.i18n.path('/');
 
@@ -333,6 +339,11 @@ export class App {
       { href: this.i18n.path('/docs'), label: this.t('nav.docs') },
     ];
   });
+
+  /** The frameworks' own pages; the guide before them links to the rest. */
+  protected readonly footerDocs = DOC_PAGES.filter(({ id }) =>
+    ['angular', 'analog', 'astro'].includes(id),
+  );
 
   private lastScrollY = 0;
 

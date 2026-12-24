@@ -1,5 +1,7 @@
 import type { Locale } from '@etyma/core';
 
+import type { DocPageId } from './docs-pages';
+
 /**
  * Landing-page copy that is not in the Glossa catalog yet.
  *
@@ -60,7 +62,21 @@ export interface SiteCopy {
     readonly title: string;
     readonly items: readonly { readonly question: string; readonly answer: string }[];
   };
+  readonly docs: {
+    readonly pages: string;
+    readonly onThisPage: string;
+    /** Says that the page goes on in English; `null` in English. */
+    readonly englishOnly: string | null;
+    readonly nav: Readonly<Record<DocPageId, string>>;
+    readonly astro: PageHeading;
+    readonly messages: PageHeading;
+    readonly remote: PageHeading;
+    readonly cli: PageHeading;
+    readonly recipes: PageHeading & { readonly eyebrow: string };
+    readonly example: { readonly title: string; readonly body: string };
+  };
   readonly footer: {
+    readonly tagline: string;
     readonly product: string;
     readonly project: string;
     readonly languages: string;
@@ -68,7 +84,19 @@ export interface SiteCopy {
     readonly license: string;
     readonly issues: string;
   };
-  readonly nav: { readonly menu: string; readonly start: string; readonly faq: string };
+  readonly nav: {
+    readonly menu: string;
+    readonly start: string;
+    readonly faq: string;
+    readonly darkTheme: string;
+    readonly lightTheme: string;
+  };
+  readonly notFound: { readonly title: string; readonly body: string; readonly home: string };
+}
+
+interface PageHeading {
+  readonly title: string;
+  readonly lede: string;
 }
 
 export type PackageName = 'core' | 'angular' | 'analog' | 'astro' | 'tooling' | 'cli';
@@ -165,7 +193,7 @@ const en: SiteCopy = {
       {
         question: 'Which versions are supported?',
         answer:
-          'Angular 21 and 22, AnalogJS 2 and Astro 6 and 7. Every combination is checked in CI against the published package output.',
+          'Angular 21 and 22, AnalogJS 2 and 3, and Astro 6 and 7. Every combination is checked in CI against the published package output.',
       },
       {
         question: 'Can translators work outside the repository?',
@@ -184,7 +212,48 @@ const en: SiteCopy = {
       },
     ],
   },
+  docs: {
+    pages: 'Documentation',
+    onThisPage: 'On this page',
+    englishOnly: null,
+    nav: {
+      guide: 'Getting started',
+      angular: 'Angular',
+      analog: 'AnalogJS',
+      astro: 'Astro',
+      messages: 'Messages',
+      'remote-catalogs': 'Remote catalogs',
+      cli: 'CLI',
+      recipes: 'Recipes',
+    },
+    astro: {
+      title: 'Localized Astro pages, translated on the server.',
+      lede: 'Astro keeps its own i18n routing. Etyma adds typed messages, localized paths and the SEO data your layout prints.',
+    },
+    messages: {
+      title: 'Write messages in MessageFormat 2.',
+      lede: 'Plurals, selects, numbers and dates follow the rules of each language, and TypeScript knows which params every message needs.',
+    },
+    remote: {
+      title: 'Load catalogs from a CDN, a CMS or any URL.',
+      lede: 'Edit texts without a deploy, keep typed keys, and keep serving pages when the remote is slow or down.',
+    },
+    cli: {
+      title: 'Check every catalog from the command line.',
+      lede: 'etyma validate, contract and analyze find missing, stale and unused messages before they reach production.',
+    },
+    recipes: {
+      eyebrow: 'Recipes',
+      title: 'Small pieces most multilingual sites need.',
+      lede: 'A sitemap with every language, and a first visit in the language of the browser. Copy them and adapt them.',
+    },
+    example: {
+      title: 'One message, every form',
+      body: 'The same message with different params, formatted by @etyma/core in the language of this page. Change the language to see its own plural forms.',
+    },
+  },
   footer: {
+    tagline: 'Typed internationalization for Angular, AnalogJS and Astro',
     product: 'Product',
     project: 'Project',
     languages: 'Languages',
@@ -192,7 +261,18 @@ const en: SiteCopy = {
     license: 'MIT license',
     issues: 'Issues',
   },
-  nav: { menu: 'Menu', start: 'Quick start', faq: 'FAQ' },
+  nav: {
+    menu: 'Menu',
+    start: 'Quick start',
+    faq: 'FAQ',
+    darkTheme: 'Switch to dark theme',
+    lightTheme: 'Switch to light theme',
+  },
+  notFound: {
+    title: 'Page not found',
+    body: 'There is nothing at this address. It may have moved, or the link may be wrong.',
+    home: 'Go to the home page',
+  },
 };
 
 const es: SiteCopy = {
@@ -288,7 +368,7 @@ const es: SiteCopy = {
       {
         question: '¿Qué versiones están soportadas?',
         answer:
-          'Angular 21 y 22, AnalogJS 2 y Astro 6 y 7. Cada combinación se comprueba en CI contra el paquete publicado.',
+          'Angular 21 y 22, AnalogJS 2 y 3, y Astro 6 y 7. Cada combinación se comprueba en CI contra el paquete publicado.',
       },
       {
         question: '¿Pueden los traductores trabajar fuera del repositorio?',
@@ -307,7 +387,48 @@ const es: SiteCopy = {
       },
     ],
   },
+  docs: {
+    pages: 'Documentación',
+    onThisPage: 'En esta página',
+    englishOnly: 'La documentación técnica está en inglés.',
+    nav: {
+      guide: 'Primeros pasos',
+      angular: 'Angular',
+      analog: 'AnalogJS',
+      astro: 'Astro',
+      messages: 'Mensajes',
+      'remote-catalogs': 'Catálogos remotos',
+      cli: 'CLI',
+      recipes: 'Recetas',
+    },
+    astro: {
+      title: 'Páginas Astro localizadas y traducidas en el servidor.',
+      lede: 'Astro mantiene sus propias rutas por idioma. Etyma añade mensajes tipados, rutas localizadas y los datos SEO que imprime tu layout.',
+    },
+    messages: {
+      title: 'Escribe los mensajes en MessageFormat 2.',
+      lede: 'Los plurales, selectores, números y fechas siguen las reglas de cada idioma, y TypeScript sabe qué parámetros necesita cada mensaje.',
+    },
+    remote: {
+      title: 'Carga los catálogos desde un CDN, un CMS o cualquier URL.',
+      lede: 'Cambia textos sin desplegar, conserva las claves tipadas y sigue sirviendo páginas aunque el servidor remoto vaya lento o esté caído.',
+    },
+    cli: {
+      title: 'Comprueba todos los catálogos desde la terminal.',
+      lede: 'etyma validate, contract y analyze encuentran mensajes que faltan, sobran o ya no se usan antes de llegar a producción.',
+    },
+    recipes: {
+      eyebrow: 'Recetas',
+      title: 'Piezas pequeñas que necesita casi cualquier web multilingüe.',
+      lede: 'Un sitemap con todos los idiomas y una primera visita en el idioma del navegador. Cópialas y adáptalas.',
+    },
+    example: {
+      title: 'Un mensaje, todas sus formas',
+      body: 'El mismo mensaje con distintos parámetros, formateado por @etyma/core en el idioma de esta página. Cambia de idioma para ver sus propias formas del plural.',
+    },
+  },
   footer: {
+    tagline: 'Internacionalización tipada para Angular, AnalogJS y Astro',
     product: 'Producto',
     project: 'Proyecto',
     languages: 'Idiomas',
@@ -315,7 +436,18 @@ const es: SiteCopy = {
     license: 'Licencia MIT',
     issues: 'Issues',
   },
-  nav: { menu: 'Menú', start: 'Inicio rápido', faq: 'FAQ' },
+  nav: {
+    menu: 'Menú',
+    start: 'Inicio rápido',
+    faq: 'FAQ',
+    darkTheme: 'Cambiar al tema oscuro',
+    lightTheme: 'Cambiar al tema claro',
+  },
+  notFound: {
+    title: 'Página no encontrada',
+    body: 'No hay nada en esta dirección. Puede que haya cambiado o que el enlace esté mal.',
+    home: 'Ir al inicio',
+  },
 };
 
 const uk: SiteCopy = {
@@ -410,7 +542,7 @@ const uk: SiteCopy = {
       {
         question: 'Які версії підтримуються?',
         answer:
-          'Angular 21 і 22, AnalogJS 2 та Astro 6 і 7. Кожну комбінацію перевіряє CI на опублікованих пакетах.',
+          'Angular 21 і 22, AnalogJS 2 і 3 та Astro 6 і 7. Кожну комбінацію перевіряє CI на опублікованих пакетах.',
       },
       {
         question: 'Чи можуть перекладачі працювати поза репозиторієм?',
@@ -429,7 +561,48 @@ const uk: SiteCopy = {
       },
     ],
   },
+  docs: {
+    pages: 'Документація',
+    onThisPage: 'На цій сторінці',
+    englishOnly: 'Технічна документація доступна англійською.',
+    nav: {
+      guide: 'Перші кроки',
+      angular: 'Angular',
+      analog: 'AnalogJS',
+      astro: 'Astro',
+      messages: 'Повідомлення',
+      'remote-catalogs': 'Віддалені каталоги',
+      cli: 'CLI',
+      recipes: 'Рецепти',
+    },
+    astro: {
+      title: 'Локалізовані сторінки Astro з перекладом на сервері.',
+      lede: 'Astro зберігає власну маршрутизацію за мовами. Etyma додає типізовані повідомлення, локалізовані шляхи й SEO-дані для вашого layout.',
+    },
+    messages: {
+      title: 'Пишіть повідомлення у MessageFormat 2.',
+      lede: 'Множина, вибір, числа й дати дотримуються правил кожної мови, а TypeScript знає, які параметри потрібні кожному повідомленню.',
+    },
+    remote: {
+      title: 'Завантажуйте каталоги з CDN, CMS або будь-якої URL-адреси.',
+      lede: 'Змінюйте тексти без деплою, зберігайте типізовані ключі й віддавайте сторінки, навіть коли віддалений сервер повільний або недоступний.',
+    },
+    cli: {
+      title: 'Перевіряйте всі каталоги з командного рядка.',
+      lede: 'etyma validate, contract і analyze знаходять відсутні, зайві й невикористані повідомлення до того, як вони потраплять у продакшен.',
+    },
+    recipes: {
+      eyebrow: 'Рецепти',
+      title: 'Невеликі рішення, потрібні майже кожному багатомовному сайту.',
+      lede: 'Sitemap з усіма мовами та перший візит мовою браузера. Скопіюйте їх і адаптуйте.',
+    },
+    example: {
+      title: 'Одне повідомлення, усі його форми',
+      body: 'Те саме повідомлення з різними параметрами, відформатоване @etyma/core мовою цієї сторінки. Змініть мову, щоб побачити її власні форми множини.',
+    },
+  },
   footer: {
+    tagline: 'Типізована інтернаціоналізація для Angular, AnalogJS і Astro',
     product: 'Продукт',
     project: 'Проєкт',
     languages: 'Мови',
@@ -437,7 +610,18 @@ const uk: SiteCopy = {
     license: 'Ліцензія MIT',
     issues: 'Issues',
   },
-  nav: { menu: 'Меню', start: 'Швидкий старт', faq: 'FAQ' },
+  nav: {
+    menu: 'Меню',
+    start: 'Швидкий старт',
+    faq: 'FAQ',
+    darkTheme: 'Увімкнути темну тему',
+    lightTheme: 'Увімкнути світлу тему',
+  },
+  notFound: {
+    title: 'Сторінку не знайдено',
+    body: 'За цією адресою нічого немає. Можливо, сторінку перенесено або посилання хибне.',
+    home: 'На головну',
+  },
 };
 
 export const SITE_COPY = { en, es, uk } as const satisfies Readonly<Record<string, SiteCopy>>;

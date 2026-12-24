@@ -30,15 +30,15 @@ test.describe('direct visits', () => {
   });
 
   test('a deep localized URL renders in its own language', async ({ page }) => {
-    await page.goto('/es/docs/button');
+    await page.goto('/es/docs/angular');
 
     await expect(title(page)).toHaveText('Bindings Angular con signals y sin ceremonia runtime.');
-    await expect(page.getByTestId('status')).toHaveText('Estable y documentado');
+    await expect(page.getByTestId('lede')).toContainText('Los componentes inyectan');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   });
 
   test('a page is not mistaken for a locale', async ({ page }) => {
-    await page.goto('/docs/button');
+    await page.goto('/docs/angular');
 
     await expect(title(page)).toHaveText(
       'Signal-native Angular bindings without runtime ceremony.',
@@ -61,9 +61,9 @@ test.describe('navigation', () => {
   test('navigating deeper keeps the locale', async ({ page }) => {
     await page.goto('/es/docs');
 
-    await page.getByTestId('to-button').click();
+    await page.getByTestId('docs-nav-angular').click();
 
-    await expect(page).toHaveURL('/es/docs/button');
+    await expect(page).toHaveURL('/es/docs/angular');
     await expect(title(page)).toHaveText('Bindings Angular con signals y sin ceremonia runtime.');
   });
 
@@ -78,21 +78,21 @@ test.describe('navigation', () => {
 
 test.describe('switching language', () => {
   test('stays on the same logical page', async ({ page }) => {
-    await page.goto('/es/docs/button');
+    await page.goto('/es/docs/angular');
 
     await switchLocale(page, 'uk');
 
-    await expect(page).toHaveURL('/uk/docs/button');
+    await expect(page).toHaveURL('/uk/docs/angular');
     await expect(title(page)).toHaveText('Angular bindings на signals без runtime-церемонії.');
     await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
   });
 
   test('drops the prefix when switching back to the source locale', async ({ page }) => {
-    await page.goto('/uk/docs/button');
+    await page.goto('/uk/docs/angular');
 
     await switchLocale(page, 'en');
 
-    await expect(page).toHaveURL('/docs/button');
+    await expect(page).toHaveURL('/docs/angular');
     await expect(title(page)).toHaveText(
       'Signal-native Angular bindings without runtime ceremony.',
     );
@@ -120,14 +120,14 @@ test.describe('switching language', () => {
   test('switches between two secondary locales without losing the logical page', async ({
     page,
   }) => {
-    await page.goto('/es/docs/themes');
+    await page.goto('/es/docs/analog');
 
     await switchLocale(page, 'uk');
-    await expect(page).toHaveURL('/uk/docs/themes');
+    await expect(page).toHaveURL('/uk/docs/analog');
     await expect(title(page)).toHaveText('Маршрути, SEO і SSR AnalogJS навколо локалізованих URL.');
 
     await switchLocale(page, 'es');
-    await expect(page).toHaveURL('/es/docs/themes');
+    await expect(page).toHaveURL('/es/docs/analog');
     await expect(title(page)).toHaveText(
       'Rutas, SEO y SSR de AnalogJS alrededor de URLs localizadas.',
     );

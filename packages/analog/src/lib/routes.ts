@@ -12,6 +12,8 @@ import { withExtraRoutes } from '@analogjs/router';
 import { EtymaI18n, ETYMA_DEFINITION } from '@etyma/angular';
 import { Location } from '@angular/common';
 
+import { injectPageResponse } from './response.js';
+
 /**
  * The route parameter the locale prefix is captured in.
  *
@@ -42,13 +44,29 @@ const isSourceLocalePrefix: CanMatchFn = (_route, segments) => {
   return segments[0]?.path === definition.sourceLocale;
 };
 
-/** Removes a duplicate source-locale prefix while preserving the current query and hash. */
+/**
+ * Removes a duplicate source-locale prefix while preserving the current query and hash.
+ *
+ * On the server the response is a real redirect too, so a crawler never sees the page under
+ * two URLs. The hash is not sent to a server; the browser carries it over.
+ */
 const redirectSourceLocalePrefix: CanActivateFn = () => {
   const definition = inject(ETYMA_DEFINITION);
   const location = inject(Location);
   const router = inject(Router);
 
-  return router.parseUrl(definition.router.strip(location.path(true)));
+  const response = injectPageResponse();
+  // One leading slash: `/en//other.example` must not become a redirect to another site.
+  const target = router.parseUrl(
+    `/${definition.router.strip(location.path(true)).replace(/^\/+/, '')}`,
+  );
+
+  if (response !== null) {
+    response.statusCode = 301;
+    response.setHeader('location', location.prepareExternalUrl(router.serializeUrl(target)));
+  }
+
+  return target;
 };
 
 /**

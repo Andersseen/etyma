@@ -10,4 +10,5 @@
  */
 
 export { withLocalizedRoutes, ETYMA_LOCALE_PARAM } from './lib/routes.js';
+export { notFoundPage } from './lib/missing-page.js';
 export { provideEtymaAnalog, type EtymaAnalogOptions } from './lib/provide.js';

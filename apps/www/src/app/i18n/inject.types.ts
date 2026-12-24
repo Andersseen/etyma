@@ -3,8 +3,7 @@
  *
  * Type-only: nothing imports this file, so it never reaches a bundle, and `pnpm typecheck`
  * is what runs it - an `@ts-expect-error` that stops being needed fails it on its own. The
- * real call sites are `footer.rights` in `app.ts` and `button.released` in
- * `pages/docs/button.page.ts`, whose templates `ngc` checks in the same script.
+ * real call site is `footer.rights` in `app.ts`, whose template `ngc` checks in the same script.
  */
 import type { injectAppI18n } from './inject';
 

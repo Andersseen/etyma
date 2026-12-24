@@ -19,36 +19,34 @@ test.describe('messages', () => {
   });
 
   test('chooses the plural category of the language on screen', async ({ page }) => {
-    await page.goto('/uk/docs');
+    await page.goto('/uk/docs/messages');
 
-    await expect(page.getByTestId('plural-one')).toHaveText('Покрито 1 production-поведінку.');
-    await expect(page.getByTestId('plural-few')).toHaveText('Покрито 3 production-поведінки.');
-    await expect(page.getByTestId('plural-many')).toHaveText('Покрито 12 production-поведінок.');
+    await expect(page.getByTestId('plural-one')).toHaveText('У вас 1 нове повідомлення');
+    await expect(page.getByTestId('plural-few')).toHaveText('У вас 3 нові повідомлення');
+    await expect(page.getByTestId('plural-many')).toHaveText('У вас 12 нових повідомлень');
   });
 
   test('has one plural category fewer in English, and picks correctly there too', async ({
     page,
   }) => {
-    await page.goto('/docs');
+    await page.goto('/docs/messages');
 
-    await expect(page.getByTestId('plural-one')).toHaveText('1 production behavior is covered.');
-    await expect(page.getByTestId('plural-many')).toHaveText(
-      '12 production behaviors are covered.',
-    );
+    await expect(page.getByTestId('plural-one')).toHaveText('You have 1 new message');
+    await expect(page.getByTestId('plural-many')).toHaveText('You have 12 new messages');
   });
 
   test('resolves a select message', async ({ page }) => {
-    await page.goto('/uk/docs/button');
+    await page.goto('/uk/docs/messages');
 
-    await expect(page.getByTestId('status')).toHaveText('Стабільно й задокументовано');
+    await expect(page.getByTestId('select')).toHaveText('Ваше замовлення в дорозі');
   });
 
   test('formats a date in the language of the page', async ({ page }) => {
-    await page.goto('/es/docs/button');
-    const spanish = await page.getByTestId('released').textContent();
+    await page.goto('/es/docs/messages');
+    const spanish = await page.getByTestId('date').textContent();
 
-    await page.goto('/uk/docs/button');
-    const ukrainian = await page.getByTestId('released').textContent();
+    await page.goto('/uk/docs/messages');
+    const ukrainian = await page.getByTestId('date').textContent();
 
     expect(spanish).toContain('2026');
     expect(ukrainian).toContain('2026');
@@ -56,7 +54,7 @@ test.describe('messages', () => {
   });
 
   test('falls back to the source catalog for an untranslated key', async ({ page }) => {
-    await page.goto('/uk/docs');
+    await page.goto('/uk/docs/messages');
 
     await expect(page.getByTestId('fallback')).toHaveText(
       'This sentence exists only in the source catalog, so Spanish and Ukrainian fall back to it.',

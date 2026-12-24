@@ -1,0 +1,22 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/README.md",
+        "$TURBO_ROOT$/docs/recipes.md",
+        "$TURBO_ROOT$/packages/*/README.md"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/README.md",
+        "$TURBO_ROOT$/docs/recipes.md",
+        "$TURBO_ROOT$/packages/*/README.md"
+      ]
+    }
+  }
+}

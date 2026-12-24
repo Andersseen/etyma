@@ -11,6 +11,7 @@ import {
 } from '@angular/router';
 import { ETYMA_LOCALE_SWITCH, EtymaI18n, provideEtyma } from '@etyma/angular';
 import { defineI18n, type MessageLoader } from '@etyma/core';
+import { EMPTY } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ETYMA_LOCALE_PARAM, withLocalizedRoutes } from './routes.js';
@@ -254,7 +255,7 @@ describe('the Analog locale switch', () => {
         provideEtyma(definitionWith({ es: () => es, uk: () => uk })),
         provideEtymaAnalog({ seo: false }),
         { provide: Location, useValue: { path: () => '/docs?tab=api#usage' } },
-        { provide: Router, useValue: { navigateByUrl } },
+        { provide: Router, useValue: { navigateByUrl, events: EMPTY } },
       ],
     });
 
@@ -283,7 +284,7 @@ describe('the Analog locale switch', () => {
         provideEtyma(definition),
         provideEtymaAnalog({ seo: false }),
         { provide: Location, useValue: { path: () => '/es/docs' } },
-        { provide: Router, useValue: { navigateByUrl } },
+        { provide: Router, useValue: { navigateByUrl, events: EMPTY } },
       ],
     });
 

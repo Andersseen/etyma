@@ -1,0 +1,26 @@
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import content from 'virtual:etyma-docs/astro';
+
+import { Docs } from '../../components/docs-page';
+import { siteCopy } from '../../content/site-copy';
+import { injectAppI18n } from '../../i18n/inject';
+
+@Component({
+  selector: 'app-docs-astro-page',
+  imports: [Docs],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <app-docs
+      id="astro"
+      [content]="content"
+      eyebrow="&#64;etyma/astro"
+      [heading]="copy().title"
+      [lede]="copy().lede"
+    />
+  `,
+})
+export default class AstroDocsPage {
+  protected readonly i18n = injectAppI18n();
+  protected readonly copy = computed(() => siteCopy(this.i18n.locale()).docs.astro);
+  protected readonly content = content;
+}
