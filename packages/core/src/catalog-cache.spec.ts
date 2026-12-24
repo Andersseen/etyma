@@ -350,3 +350,116 @@ describe('cloudflareCatalogStore', () => {
     expect(await store.get(URL_EN)).toBeUndefined();
   });
 });
+
+describe('the ETag of the remote', () => {
+  const TAG = 'W/"abc-1"';
+  let sent: (string | null)[];
+
+  /** A remote that answers 304 to its own tag, exactly as it wrote it. */
+  const serveTagged = (title: string, tag = TAG): void => {
+    vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => {
+      const known = new Headers(init?.headers).get('if-none-match');
+      sent.push(known);
+
+      return Promise.resolve(
+        known === tag
+          ? new Response(null, { status: 304 })
+          : Response.json({ title }, { headers: { etag: tag } }),
+      );
+    });
+  };
+
+  beforeEach(() => {
+    sent = [];
+  });
+
+  it('is sent back as it came, and a 304 renews the copy without a download', async () => {
+    serveTagged('Remote');
+    const { store, entries } = memoryStore();
+    const load = loader({ cache: { store } });
+    await load();
+    await afterResponse();
+
+    vi.advanceTimersByTime(6 * MINUTE);
+    expect(await load()).toEqual({ title: 'Remote' });
+    await afterResponse();
+
+    expect(sent).toEqual([null, TAG]);
+    expect(entries.get(URL_EN)).toEqual({
+      messages: { title: 'Remote' },
+      fetchedAt: Date.now(),
+      etag: TAG,
+    });
+
+    // Renewed: no visit asks again until it is old.
+    await load();
+    await afterResponse();
+    expect(sent).toHaveLength(2);
+  });
+
+  it('brings the new catalog once the remote has changed', async () => {
+    serveTagged('Before');
+    const load = loader({ cache: {} });
+    await load();
+    serveTagged('After', '"abc-2"');
+
+    vi.advanceTimersByTime(6 * MINUTE);
+    await load();
+    await afterResponse();
+
+    expect(sent).toEqual([null, TAG]);
+    expect(await load()).toEqual({ title: 'After' });
+  });
+
+  it('is shared through the store, so a new process does not download either', async () => {
+    serveTagged('Remote');
+    const { store } = memoryStore({
+      messages: { title: 'Shared' },
+      fetchedAt: Date.now() - 6 * MINUTE,
+      etag: TAG,
+    });
+    const load = loader({ cache: { store } });
+
+    await load();
+    await afterResponse();
+
+    expect(sent).toEqual([TAG]);
+    expect(await load()).toEqual({ title: 'Shared' });
+  });
+
+  it('keeps the headers the application set', async () => {
+    const seen: Headers[] = [];
+    vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => {
+      seen.push(new Headers(init?.headers));
+
+      return Promise.resolve(Response.json({ title: 'Remote' }, { headers: { etag: TAG } }));
+    });
+    const load = createHttpMessageLoader(
+      URL_EN,
+      { headers: { authorization: 'Bearer x' } },
+      { cache: {} },
+    );
+    const visit = () => load('en', { waitUntil: work => void background.push(work) });
+
+    await visit();
+    vi.advanceTimersByTime(6 * MINUTE);
+    await visit();
+    await afterResponse();
+
+    expect(seen[1]?.get('authorization')).toBe('Bearer x');
+    expect(seen[1]?.get('if-none-match')).toBe(TAG);
+  });
+
+  it('is left to the browser there, where the header would need a CORS preflight', async () => {
+    serveTagged('Remote');
+    vi.stubGlobal('document', {});
+    const load = loader({ cache: {} });
+
+    await load();
+    vi.advanceTimersByTime(6 * MINUTE);
+    await load();
+    await afterResponse();
+
+    expect(sent).toEqual([null, null]);
+  });
+});
