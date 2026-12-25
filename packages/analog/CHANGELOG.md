@@ -1,5 +1,16 @@
 # @etyma/analog
 
+## 1.2.1
+
+### Patch Changes
+
+- [#238](https://github.com/Andersseen/etyma/pull/238) [`954afe2`](https://github.com/Andersseen/etyma/commit/954afe28cd00c55c17d4ee6fdbaa9bae0f87353e) Thanks [@Andersseen](https://github.com/Andersseen)! - `@etyma/analog` warns when the server does not pass the request on. A `main.server.ts` that calls
+  `renderApplication()` without `provideServerContext()` used to lose the 404s, the 301s and, on
+  Cloudflare, the renewal of cached catalogs without a word.
+- Updated dependencies []:
+  - @etyma/angular@1.2.1
+  - @etyma/core@1.2.1
+
 ## 1.2.0
 
 ### Minor Changes
