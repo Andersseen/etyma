@@ -2,11 +2,13 @@ import {
   inject,
   Injector,
   makeEnvironmentProviders,
+  PLATFORM_ID,
   provideAppInitializer,
   type EnvironmentProviders,
 } from '@angular/core';
-import { Location } from '@angular/common';
+import { isPlatformServer, Location } from '@angular/common';
 import { Router } from '@angular/router';
+import { REQUEST } from '@analogjs/router/tokens';
 import {
   ETYMA_DEFINITION,
   ETYMA_LOADER_CONTEXT,
@@ -63,14 +65,26 @@ export interface EtymaAnalogOptions {
  * renders in English, which is the one thing a localized URL must never do.
  */
 export function provideEtymaAnalog(options: EtymaAnalogOptions = {}): EnvironmentProviders {
-  // One build renders many pages through these providers, and one warning is enough.
+  // One server renders many pages through these providers, and one warning is enough.
   let warned = false;
+  let warnedAboutRequest = false;
 
   return makeEnvironmentProviders([
     { provide: ETYMA_LOCALE_SWITCH, useFactory: createLocaleSwitch },
     { provide: ETYMA_LOADER_CONTEXT, useFactory: createLoaderContext },
     provideAppInitializer(() => {
       installMissingPageDetection();
+
+      if (!warnedAboutRequest && isRequestMissing()) {
+        warnedAboutRequest = true;
+        console.warn(
+          '[etyma] The server renders pages without passing the request on, so unknown URLs ' +
+            'answer 200 instead of 404, source-locale prefixes are not redirected, and on ' +
+            'Cloudflare cached catalogs are never renewed. In main.server.ts, use `render()` ' +
+            'from @analogjs/router/server, or add `provideServerContext(serverContext)` to ' +
+            '`platformProviders`.',
+        );
+      }
 
       if (options.seo !== false) {
         installLocalizedSeo(options.origin);
@@ -88,6 +102,11 @@ export function provideEtymaAnalog(options: EtymaAnalogOptions = {}): Environmen
       return activateRequestLocale();
     }),
   ]);
+}
+
+/** Whether this is a server render whose `main.server.ts` dropped the request Analog gave it. */
+function isRequestMissing(): boolean {
+  return isPlatformServer(inject(PLATFORM_ID)) && !inject(REQUEST, { optional: true });
 }
 
 /**

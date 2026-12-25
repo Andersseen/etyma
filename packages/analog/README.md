@@ -41,6 +41,28 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
+### A `main.server.ts` of your own
+
+Analog's `render()` hands Etyma the request and the response. If your `main.server.ts` calls
+`renderApplication()` itself, pass them on:
+
+```ts
+// main.server.ts
+import { provideServerContext } from '@analogjs/router/server';
+import type { ServerContext } from '@analogjs/router/tokens';
+
+export default (url: string, document: string, serverContext: ServerContext) =>
+  renderApplication(context => bootstrapApplication(App, config, context), {
+    url,
+    document,
+    platformProviders: [provideServerContext(serverContext)],
+  });
+```
+
+Without them the server cannot answer 404 or 301, and on Cloudflare a
+[cached catalog](../core#remote-catalogs-on-a-server) is never renewed. Etyma prints a warning
+when that happens.
+
 ## The routing model
 
 The source locale keeps the URLs the site already has. Every other locale is served from a
