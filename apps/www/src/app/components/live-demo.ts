@@ -133,7 +133,11 @@ interface SourceLine {
             >{{ copy().matched }}: <strong>{{ category() }}</strong></span
           >
         </div>
-        <pre><code>@for (line of source(); track $index) {<span [class.is-match]="line.matched">{{ line.text }}</span>
+        <pre
+          tabindex="0"
+          role="group"
+          [attr.aria-label]="copy().source"
+        ><code>@for (line of source(); track $index) {<span [class.is-match]="line.matched">{{ line.text }}</span>
 }</code></pre>
       </div>
     </div>

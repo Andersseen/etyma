@@ -88,7 +88,7 @@ import { injectLocaleLinks } from './i18n/locale-links';
             </span>
           </a>
 
-          <volt-navigation-menu class="mx-auto hidden lg:block" orientation="horizontal">
+          <volt-navigation-menu class="mx-auto hidden min-[1160px]:block" orientation="horizontal">
             <volt-navigation-menu-list class="nav-list">
               <volt-navigation-menu-item>
                 <a
@@ -151,7 +151,7 @@ import { injectLocaleLinks } from './i18n/locale-links';
             <volt-button
               variant="outline"
               size="sm"
-              class="menu-trigger lg:hidden"
+              class="menu-trigger min-[1160px]:hidden"
               [voltDropdownMenu]="mobileMenu"
               placement="bottom-end"
               data-testid="menu-trigger"

@@ -179,7 +179,12 @@ function renderer(
         // A wide table scrolls on its own, and so has to be reachable by keyboard.
         const row = (cells: readonly Tokens.TableCell[], tag: 'th' | 'td'): string =>
           `<tr>${cells
-            .map(cell => `<${tag}>${this.parser.parseInline(cell.tokens)}</${tag}>`)
+            .map(cell => {
+              // The corner above the row names is empty, and an empty cell heads nothing.
+              const name = cell.text === '' ? 'td' : tag;
+
+              return `<${name}>${this.parser.parseInline(cell.tokens)}</${name}>`;
+            })
             .join('')}</tr>`;
 
         return (

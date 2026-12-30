@@ -76,9 +76,9 @@
   --primary-foreground: var(--accent-ink);
   --accent-2: #7c3aed;
   --accent-3: #c026d3;
-  --green: #059669;
+  --green: #047857;
   --yellow: #b7791f;
-  --rose: #e11d48;
+  --rose: #be123c;
   --grid-line: rgb(15 23 42 / 6%);
 }
 
@@ -928,7 +928,7 @@ app-language-menu {
 }
 
 .stack-strip li {
-  color: color-mix(in srgb, var(--ink) 55%, transparent);
+  color: var(--muted);
   font-size: clamp(1rem, 1.6vw, 1.25rem);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -1199,6 +1199,12 @@ app-language-menu {
   color: rgb(220 236 255 / 80%);
   font-size: 0.8rem;
   border-bottom: 2px solid #6ee7f9;
+}
+
+/* Inside, because the frame cuts what is drawn around it. */
+.editor pre:focus-visible,
+.demo-source pre:focus-visible {
+  outline-offset: -2px;
 }
 
 .editor pre {

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-const WIDTHS = [320, 360, 390, 768, 820, 1024];
+const WIDTHS = [320, 360, 390, 768, 820, 1024, 1160];
 
 /**
  * What sticks out of the window. The page clips it, so `scrollWidth` stays equal to the window

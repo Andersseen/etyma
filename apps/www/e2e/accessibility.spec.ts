@@ -24,6 +24,22 @@ test.describe('accessibility', () => {
     });
   }
 
+  test('the language button is called what it shows', async ({ page }) => {
+    for (const [path, width, name] of [
+      ['/', 1280, 'Language: English'],
+      ['/es', 1280, 'Idioma: Español'],
+      ['/uk', 1280, 'Мова: Українська'],
+      ['/uk', 390, 'Мова: uk'],
+    ] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+
+      await expect(page.getByTestId('language-trigger')).toHaveAccessibleName(name, {
+        ignoreCase: true,
+      });
+    }
+  });
+
   test('the brand is not cut on a 360 px screen', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
 
