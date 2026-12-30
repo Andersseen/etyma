@@ -6,6 +6,14 @@ declare module 'virtual:etyma-docs/*' {
   export default content;
 }
 
+declare module 'virtual:etyma-facts' {
+  const facts: {
+    /** The version of `@etyma/core`, `@etyma/angular` and `@etyma/analog`, released together. */
+    readonly version: string;
+  };
+  export default facts;
+}
+
 declare module 'virtual:etyma-samples' {
   const samples: Readonly<
     Record<

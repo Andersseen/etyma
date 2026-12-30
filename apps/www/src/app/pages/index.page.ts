@@ -40,12 +40,14 @@ import { LmnShieldCheckIcon } from 'lumen-icons/shield-check';
 import { LmnSignalIcon } from 'lumen-icons/signal';
 import { LmnXMarkIcon } from 'lumen-icons/x-mark';
 
+import facts from 'virtual:etyma-facts';
 import samples from 'virtual:etyma-samples';
 
 import { CodeBlock } from '../components/code-block';
 import { CopyButton } from '../components/copy-button';
 import { LiveDemo } from '../components/live-demo';
 import { CLI_EXAMPLE } from '../content/cli-example';
+import { COMPATIBILITY } from '../content/compatibility';
 import type { SampleName } from '../content/samples';
 import { siteCopy, type PackageName } from '../content/site-copy';
 import { TYPE_EXAMPLE } from '../content/type-example';
@@ -151,7 +153,7 @@ const PACKAGES: readonly PackageName[] = ['core', 'angular', 'analog', 'astro', 
             moveLoop="pulse"
             moveDuration="2200"
           ></span>
-          {{ t('home.eyebrow') }}
+          Etyma {{ version }} · {{ copy().hero.releaseNotes }}
           <lmn-arrow-right [size]="14" />
         </a>
 
@@ -203,15 +205,15 @@ const PACKAGES: readonly PackageName[] = ['core', 'angular', 'analog', 'astro', 
         <dl class="proof-grid">
           <div>
             <dt>Angular</dt>
-            <dd>{{ t('home.angular') }}</dd>
+            <dd>{{ compatibility.angular }}</dd>
           </div>
           <div>
             <dt>AnalogJS</dt>
-            <dd>{{ t('home.analog') }}</dd>
+            <dd>{{ compatibility.analog }}</dd>
           </div>
           <div>
             <dt>Astro</dt>
-            <dd>{{ t('home.astro') }}</dd>
+            <dd>{{ compatibility.astro }}</dd>
           </div>
           <div>
             <dt>{{ t('home.localesHeading') }}</dt>
@@ -273,7 +275,7 @@ const PACKAGES: readonly PackageName[] = ['core', 'angular', 'analog', 'astro', 
       <div class="section-heading" moveInView="fade-up">
         <volt-badge variant="outline" class="section-badge">{{ t('home.whyEyebrow') }}</volt-badge>
         <h2 id="features-title">{{ t('home.whyTitle') }}</h2>
-        <p data-testid="tagline">{{ t('seo.tagline') }}</p>
+        <p data-testid="tagline">{{ copy().footer.tagline }}</p>
       </div>
 
       <div class="bento" moveStagger moveStaggerStep="60ms">
@@ -663,6 +665,8 @@ export default class HomePage {
   protected readonly t = this.i18n.t;
   protected readonly copy = computed(() => siteCopy(this.i18n.locale()));
 
+  protected readonly version = facts.version;
+  protected readonly compatibility = COMPATIBILITY;
   protected readonly repoUrl = REPO_URL;
   protected readonly releasesUrl = `${REPO_URL}/releases`;
   protected readonly installCommand = 'pnpm add @etyma/core @etyma/angular';
@@ -713,7 +717,7 @@ export default class HomePage {
   constructor() {
     injectPageSeo(() => {
       const copy = this.copy();
-      const title = `${this.t('seo.siteName')} — ${this.t('seo.tagline')}`;
+      const title = `${this.t('seo.siteName')} — ${copy.footer.tagline}`;
 
       return {
         title,

@@ -271,10 +271,9 @@ code {
   color: var(--nav-ink);
 }
 
-:root[data-theme='dark'] .language-trigger button,
+button.language-trigger,
 :root[data-theme='dark'] .theme-trigger button,
 :root[data-theme='dark'] .menu-trigger button,
-:root[data-theme='light'] .language-trigger button,
 :root[data-theme='light'] .theme-trigger button,
 :root[data-theme='light'] .menu-trigger button,
 .chrome-icon-link {
@@ -284,7 +283,7 @@ code {
   color: var(--nav-ink);
 }
 
-.language-trigger button,
+button.language-trigger,
 .theme-trigger button {
   gap: 0.45rem;
 }
@@ -303,7 +302,7 @@ code {
 }
 
 .chrome-icon-link:hover,
-.language-trigger button:hover,
+button.language-trigger:hover,
 .theme-trigger button:hover,
 .menu-trigger button:hover {
   color: var(--accent);
@@ -322,11 +321,34 @@ code {
   backdrop-filter: blur(24px);
 }
 
+app-language-menu {
+  position: relative;
+}
+
+.language-list {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.language-list a {
+  display: block;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.9rem;
+  border-radius: 7px;
+}
+
+.language-list a:hover {
+  background: var(--control-hover);
+}
+
 .language-menu volt-dropdown-menu-item {
   border-radius: 7px;
 }
 
-.language-menu volt-dropdown-menu-item[aria-current='true'] {
+.language-list a[aria-current='true'] {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
@@ -2105,7 +2127,7 @@ code {
 
   .menu-trigger button,
   .theme-trigger button,
-  .language-trigger button {
+  button.language-trigger {
     padding-inline: 0.5rem;
   }
 

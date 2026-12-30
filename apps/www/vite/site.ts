@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import type { Plugin } from 'vite';
@@ -11,11 +12,12 @@ import { createDocs } from './docs-content.js';
 import { highlight } from './highlight.js';
 
 const DOCS = 'virtual:etyma-docs/';
+const FACTS = 'virtual:etyma-facts';
 const CODE = 'virtual:etyma-samples';
 
 /**
  * What the site prepares while it is built: the documentation from the READMEs, every code
- * sample already coloured, and the sitemap. None of it costs the visitor any JavaScript.
+ * sample already coloured, the released version and the sitemap. None of it costs the visitor any JavaScript.
  */
 export function siteContent(): Plugin {
   const root = resolve(import.meta.dirname, '../../..');
@@ -24,10 +26,18 @@ export function siteContent(): Plugin {
     name: 'etyma-www-content',
 
     resolveId(id) {
-      return id === CODE || id.startsWith(DOCS) ? `\0${id}` : undefined;
+      return id === CODE || id === FACTS || id.startsWith(DOCS) ? `\0${id}` : undefined;
     },
 
     load(id) {
+      if (id === `\0${FACTS}`) {
+        const manifest = resolve(root, 'packages/core/package.json');
+        const { version } = JSON.parse(readFileSync(manifest, 'utf8')) as { version: string };
+        this.addWatchFile(manifest);
+
+        return `export default ${JSON.stringify({ version })};`;
+      }
+
       if (id === `\0${CODE}`) {
         const samples = Object.entries(SAMPLES).map(([name, { code, language }]) => [
           name,

@@ -14,7 +14,7 @@ test.describe('messages', () => {
     await page.goto('/uk');
 
     await expect(page.getByTestId('tagline')).toHaveText(
-      'Типізована інтернаціоналізація для Angular і AnalogJS',
+      'Типізована інтернаціоналізація для Angular, AnalogJS і Astro',
     );
   });
 
