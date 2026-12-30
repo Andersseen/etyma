@@ -14,8 +14,12 @@ import type { DocPageId } from './docs-pages';
 export interface SiteCopy {
   readonly seo: { readonly description: string };
   readonly hero: {
+    /** The accent starts at the line break. */
+    readonly title: string;
+    readonly lede: string;
+    readonly guide: string;
+    readonly comparison: string;
     readonly releaseNotes: string;
-    readonly getStarted: string;
     readonly copy: string;
     readonly copied: string;
     readonly demoLabel: string;
@@ -26,47 +30,27 @@ export interface SiteCopy {
     readonly rendered: string;
     readonly userName: string;
   };
-  readonly stack: { readonly title: string };
-  readonly compare: {
-    readonly eyebrow: string;
-    readonly title: string;
-    readonly body: string;
-    readonly before: string;
-    readonly after: string;
-    readonly rows: readonly { readonly before: string; readonly after: string }[];
-  };
-  readonly features: {
-    readonly mf2Title: string;
-    readonly mf2Body: string;
-    readonly routesTitle: string;
-    readonly routesBody: string;
-    readonly remoteTitle: string;
-    readonly remoteBody: string;
-    readonly signalsTitle: string;
-    readonly signalsBody: string;
-  };
   readonly types: {
+    readonly title: string;
     readonly body: string;
     /** Names the example for a screen reader. */
     readonly example: string;
   };
-  readonly start: {
-    readonly eyebrow: string;
+  readonly urls: { readonly title: string; readonly body: string; readonly example: string };
+  readonly cli: { readonly title: string; readonly body: string };
+  readonly compatibility: {
     readonly title: string;
     readonly body: string;
     readonly install: string;
-    readonly define: string;
-    readonly use: string;
-    readonly docs: string;
+    readonly stability: string;
   };
-  readonly packages: {
-    readonly npm: string;
-    readonly descriptions: Readonly<Record<PackageName, string>>;
-  };
-  readonly faq: {
-    readonly eyebrow: string;
+  /** `code` and [linked words] are marked; `comparison.ts` has the addresses. */
+  readonly comparison: {
     readonly title: string;
-    readonly items: readonly { readonly question: string; readonly answer: string }[];
+    readonly body: string;
+    readonly rows: readonly { readonly feature: string; readonly cells: readonly string[] }[];
+    readonly reasonsTitle: string;
+    readonly reasons: readonly string[];
   };
   readonly docs: {
     readonly pages: string;
@@ -104,8 +88,11 @@ export interface SiteCopy {
   };
   readonly nav: {
     readonly menu: string;
-    readonly start: string;
-    readonly faq: string;
+    readonly types: string;
+    readonly urls: string;
+    readonly cli: string;
+    readonly compatibility: string;
+    readonly comparison: string;
     readonly darkTheme: string;
     readonly lightTheme: string;
   };
@@ -116,16 +103,17 @@ interface PageLede {
   readonly lede: string;
 }
 
-export type PackageName = 'core' | 'angular' | 'analog' | 'astro' | 'tooling' | 'cli';
-
 const en: SiteCopy = {
   seo: {
     description:
       'Etyma is a typed i18n toolkit for Angular, AnalogJS and Astro: MessageFormat 2, localized URLs, translated SSR and hydration without a flash of the wrong language.',
   },
   hero: {
+    title: 'Typed i18n\nfor Angular, AnalogJS and Astro.',
+    lede: 'A misspelled key does not compile. /es/docs is served in Spanish. A command finds the translations you are missing.',
+    guide: 'Read the guide',
+    comparison: 'See the comparison',
     releaseNotes: 'Release notes',
-    getStarted: 'Get started',
     copy: 'Copy',
     copied: 'Copied',
     demoLabel: 'Live preview',
@@ -136,102 +124,93 @@ const en: SiteCopy = {
     rendered: 'Rendered',
     userName: 'Ada',
   },
-  stack: { title: 'Built for the stack you already ship' },
-  compare: {
-    eyebrow: 'The difference',
-    title: 'i18n bugs belong in your editor, not in production.',
-    body: 'Most i18n layers fail quietly at runtime. Etyma moves each of those failures to a place where somebody sees it first.',
-    before: 'Without Etyma',
-    after: 'With Etyma',
+  types: {
+    title: 'TypeScript reads your catalog.',
+    body: 'Keys, parameter names and parameter types come from the source catalog, in code and in Angular templates. These are the errors TypeScript reports for this file.',
+    example: 'TypeScript errors in checkout.ts',
+  },
+  urls: {
+    title: 'One URL, one language.',
+    body: 'This is what this site answers at /es/docs before any JavaScript runs. In Angular and AnalogJS the catalog travels with the page, so hydration does not request it again.',
+    example: 'HTML this site answers at /es/docs',
+  },
+  cli: {
+    title: 'The CLI finds the missing message.',
+    body: 'This site leaves one message untranslated on purpose. Run the command: it reports that message and exits with code 1, which stops CI.',
+  },
+  compatibility: {
+    title: 'Angular 21 and 22, AnalogJS 2 and 3, Astro 6 and 7.',
+    body: 'CI installs the packed packages in clean applications with these versions and builds them.',
+    install: 'Install',
+    stability: 'What stays stable in 1.x',
+  },
+  comparison: {
+    title: 'Etyma next to Transloco, ngx-translate and $localize.',
+    body: 'Checked in December 2026 against each project’s documentation and published types.',
     rows: [
       {
-        before: 'A typo in a key ships as a blank label.',
-        after: 'Unknown keys are TypeScript errors, in code and in Angular templates.',
+        feature: 'Unknown key',
+        cells: [
+          'TypeScript error',
+          'The key is `string` in [the published types]',
+          'The key is `string` in [the published types]; a plugin adds type helpers',
+          'No keys: [you mark the text] in the template',
+        ],
       },
       {
-        before: 'The page flashes English while the locale loads.',
-        after: 'SSR transfers the active catalog, so hydration never fetches it again.',
+        feature: 'Changing the language',
+        cells: [
+          'Without a reload',
+          '[At runtime]',
+          '[Without a reload]',
+          '[Another copy of the app] per language, in its own folder',
+        ],
       },
       {
-        before: 'Plurals glued together with string concatenation.',
-        after: 'MessageFormat 2 plurals that follow the rules of each language.',
+        feature: 'One URL per language',
+        cells: [
+          'Included in AnalogJS; in Astro, Astro’s own',
+          'Its [documentation index] has no page about it',
+          'With [a plugin], Localize Router',
+          '[Included], one folder per language',
+        ],
       },
       {
-        before: 'Hand-written hreflang tags drift away from the routes.',
-        after: 'lang, dir, canonical and hreflang follow every navigation.',
+        feature: 'Plurals',
+        cells: [
+          'MessageFormat 2',
+          'ICU, with an official [plugin]',
+          'ICU, with [a plugin]',
+          '[ICU], included',
+        ],
       },
       {
-        before: 'Catalog drift is reported by your users.',
-        after: 'etyma validate fails CI before the drift reaches main.',
+        feature: 'SSR',
+        cells: [
+          'Translated; the catalog travels with the page',
+          '[Documented]; the page itself warns that it is out of date',
+          '[A recipe] to avoid requesting the texts twice',
+          'The text is already [in each build]',
+        ],
       },
+      {
+        feature: 'Missing translations',
+        cells: [
+          '`etyma validate`',
+          '[Keys Detective]',
+          '[A plugin], ngx-translate-lint',
+          '[A warning or an error] at build time',
+        ],
+      },
+      { feature: 'Oldest Angular', cells: ['21', '16', '18', 'Your project’s'] },
     ],
-  },
-  features: {
-    mf2Title: 'MessageFormat 2 built in',
-    mf2Body:
-      'Plurals, selects, numbers, dates and currencies with the Unicode standard, not a homegrown syntax.',
-    routesTitle: 'Localized URLs',
-    routesBody:
-      '/docs, /es/docs, /uk/docs. The URL decides the language, so links, crawlers and caches agree.',
-    remoteTitle: 'Bundled or remote catalogs',
-    remoteBody:
-      'Import JSON, lazy-load it or fetch it over HTTP. A generated contract keeps remote catalogs typed.',
-    signalsTitle: 'Signals, zoneless',
-    signalsBody: 'locale(), direction() and ready() are signals. No Zone.js, no subscriptions.',
-  },
-  types: {
-    example: 'TypeScript errors in checkout.ts',
-    body: 'Keys, parameter names and parameter types come from your catalog. A mistyped key, a missing variable or a date where a number belongs is a compile error, in code and in Angular templates.',
-  },
-  start: {
-    eyebrow: 'Quick start',
-    title: 'From install to translated SSR in three steps.',
-    body: 'Pick your framework. The core is the same everywhere; only the adapter changes.',
-    install: 'Install',
-    define: 'Define',
-    use: 'Use',
-    docs: 'Read the full guide',
-  },
-  packages: {
-    npm: 'View on npm',
-    descriptions: {
-      core: 'Catalogs, MessageFormat 2, typed keys and params. No framework required.',
-      angular: 'Signal-native injectI18n() and t() in templates. Zoneless by design.',
-      analog: 'Localized file routes, locale loading before SSR and a localized head.',
-      astro: 'Localized pages and server-rendered messages for Astro 6 and 7.',
-      tooling: 'Vite plugins that generate contracts and validate catalogs at build time.',
-      cli: 'etyma validate, contract and analyze, made to run in CI.',
-    },
-  },
-  faq: {
-    eyebrow: 'FAQ',
-    title: 'Questions teams ask before switching.',
-    items: [
-      {
-        question: 'Does Etyma need SSR?',
-        answer:
-          'No. @etyma/angular works in any Angular application. Localized routes, server rendering and the SEO head come from @etyma/analog when you want them.',
-      },
-      {
-        question: 'Which versions are supported?',
-        answer:
-          'Angular 21 and 22, AnalogJS 2 and 3, and Astro 6 and 7. Every combination is checked in CI against the published package output.',
-      },
-      {
-        question: 'Can translators work outside the repository?',
-        answer:
-          'Yes. Catalogs can be served from any HTTP endpoint. This site loads its own from a remote service and still type-checks every key through a generated contract.',
-      },
-      {
-        question: 'Is MessageFormat 2 ready for production?',
-        answer:
-          'Etyma builds on the Unicode MessageFormat 2 reference implementation. The stable functions are always available; draft ones such as :date and :unit are on by default and can be turned off.',
-      },
-      {
-        question: 'Is it open source?',
-        answer:
-          'Yes. Etyma is MIT licensed and developed in the open on GitHub. Issues and pull requests are welcome.',
-      },
+    reasonsTitle: 'When not to choose Etyma',
+    reasons: [
+      'Your app is on Angular 20 or earlier.',
+      'Your translators work with XLIFF files: [$localize reads and writes them].',
+      'You want no translation code in the browser: $localize puts the text in each build.',
+      'You use React, Vue or Svelte: there is no adapter.',
+      'You already use Transloco or ngx-translate and typed keys or localized URLs are not a problem for you.',
     ],
   },
   docs: {
@@ -300,8 +279,11 @@ const en: SiteCopy = {
   },
   nav: {
     menu: 'Menu',
-    start: 'Quick start',
-    faq: 'FAQ',
+    types: 'Types',
+    urls: 'URLs',
+    cli: 'CLI',
+    compatibility: 'Compatibility',
+    comparison: 'Comparison',
     darkTheme: 'Switch to dark theme',
     lightTheme: 'Switch to light theme',
   },
@@ -318,8 +300,11 @@ const es: SiteCopy = {
       'Etyma es un toolkit de i18n tipado para Angular, AnalogJS y Astro: MessageFormat 2, URLs localizadas, SSR traducido e hidratación sin parpadeos de idioma.',
   },
   hero: {
+    title: 'i18n tipado\npara Angular, AnalogJS y Astro.',
+    lede: 'Una clave mal escrita no compila. /es/docs se sirve en español. Un comando encuentra las traducciones que faltan.',
+    guide: 'Leer la guía',
+    comparison: 'Ver la comparación',
     releaseNotes: 'Notas de la versión',
-    getStarted: 'Empezar',
     copy: 'Copiar',
     copied: 'Copiado',
     demoLabel: 'Vista previa en vivo',
@@ -330,103 +315,93 @@ const es: SiteCopy = {
     rendered: 'Resultado',
     userName: 'Ada',
   },
-  stack: { title: 'Pensado para el stack que ya usas' },
-  compare: {
-    eyebrow: 'La diferencia',
-    title: 'Los errores de i18n se ven en el editor, no en producción.',
-    body: 'La mayoría de capas i18n fallan en silencio en runtime. Etyma lleva cada uno de esos fallos a un sitio donde alguien lo ve antes.',
-    before: 'Sin Etyma',
-    after: 'Con Etyma',
+  types: {
+    title: 'TypeScript lee tu catálogo.',
+    body: 'Las claves, los nombres de los parámetros y sus tipos salen del catálogo de origen, en código y en plantillas de Angular. Estos son los errores que da TypeScript con este archivo.',
+    example: 'Errores de TypeScript en checkout.ts',
+  },
+  urls: {
+    title: 'Una URL, un idioma.',
+    body: 'Esto responde esta web en /es/docs antes de ejecutar JavaScript. En Angular y AnalogJS el catálogo viaja con la página, así que la hidratación no lo vuelve a pedir.',
+    example: 'HTML que responde esta web en /es/docs',
+  },
+  cli: {
+    title: 'La CLI encuentra el mensaje que falta.',
+    body: 'Esta web deja un mensaje sin traducir a propósito. Ejecuta el comando: avisa de ese mensaje y sale con código 1, que detiene la CI.',
+  },
+  compatibility: {
+    title: 'Angular 21 y 22, AnalogJS 2 y 3, Astro 6 y 7.',
+    body: 'La CI instala los paquetes ya empaquetados en aplicaciones limpias con estas versiones y las compila.',
+    install: 'Instalar',
+    stability: 'Qué se mantiene estable en 1.x',
+  },
+  comparison: {
+    title: 'Etyma junto a Transloco, ngx-translate y $localize.',
+    body: 'Comprobado en diciembre de 2026 con la documentación y los tipos publicados de cada proyecto.',
     rows: [
       {
-        before: 'Una errata en una clave llega a producción como una etiqueta vacía.',
-        after:
-          'Las claves desconocidas son errores de TypeScript, en código y en plantillas Angular.',
+        feature: 'Clave desconocida',
+        cells: [
+          'Error de TypeScript',
+          'La clave es `string` en [los tipos publicados]',
+          'La clave es `string` en [los tipos publicados]; hay un plugin con utilidades de tipos',
+          'No usa claves: [marcas el texto] en la plantilla',
+        ],
       },
       {
-        before: 'La página muestra inglés mientras carga el idioma.',
-        after: 'SSR transfiere el catálogo activo y la hidratación no lo vuelve a pedir.',
+        feature: 'Cambiar de idioma',
+        cells: [
+          'Sin recargar',
+          '[En ejecución]',
+          '[Sin recargar]',
+          '[Otra copia de la app] por idioma, en su carpeta',
+        ],
       },
       {
-        before: 'Plurales construidos concatenando strings.',
-        after: 'Plurales MessageFormat 2 que siguen las reglas de cada idioma.',
+        feature: 'URL por idioma',
+        cells: [
+          'Incluida en AnalogJS; en Astro, la de Astro',
+          'Su [índice de documentación] no tiene página sobre ello',
+          'Con [un plugin], Localize Router',
+          '[Incluida], una carpeta por idioma',
+        ],
       },
       {
-        before: 'Etiquetas hreflang escritas a mano que se desincronizan de las rutas.',
-        after: 'lang, dir, canonical y hreflang siguen cada navegación.',
+        feature: 'Plurales',
+        cells: [
+          'MessageFormat 2',
+          'ICU, con [un plugin] oficial',
+          'ICU, con [un plugin]',
+          '[ICU], incluido',
+        ],
       },
       {
-        before: 'Los usuarios descubren que faltan traducciones.',
-        after: 'etyma validate rompe la CI antes de que el desajuste llegue a main.',
+        feature: 'SSR',
+        cells: [
+          'Traducido; el catálogo viaja con la página',
+          '[Documentado]; la propia página avisa de que está desactualizada',
+          '[Receta] para no pedir los textos dos veces',
+          'El texto ya va [en cada compilación]',
+        ],
       },
+      {
+        feature: 'Textos que faltan',
+        cells: [
+          '`etyma validate`',
+          '[Keys Detective]',
+          '[Un plugin], ngx-translate-lint',
+          '[Aviso o error] al compilar',
+        ],
+      },
+      { feature: 'Angular mínimo', cells: ['21', '16', '18', 'El de tu proyecto'] },
     ],
-  },
-  features: {
-    mf2Title: 'MessageFormat 2 integrado',
-    mf2Body:
-      'Plurales, selects, números, fechas y monedas con el estándar Unicode, no con una sintaxis inventada.',
-    routesTitle: 'URLs localizadas',
-    routesBody:
-      '/docs, /es/docs, /uk/docs. La URL decide el idioma, así enlaces, buscadores y cachés coinciden.',
-    remoteTitle: 'Catálogos locales o remotos',
-    remoteBody:
-      'Importa JSON, cárgalo de forma lazy o pídelo por HTTP. Un contrato generado mantiene tipados los catálogos remotos.',
-    signalsTitle: 'Signals, sin Zone.js',
-    signalsBody: 'locale(), direction() y ready() son signals. Sin Zone.js y sin suscripciones.',
-  },
-  types: {
-    example: 'Errores de TypeScript en checkout.ts',
-    body: 'Las claves, los nombres de los parámetros y sus tipos salen de tu catálogo. Una clave mal escrita, una variable que falta o una fecha donde va un número es un error de compilación, en el código y en las plantillas de Angular.',
-  },
-  start: {
-    eyebrow: 'Inicio rápido',
-    title: 'De la instalación al SSR traducido en tres pasos.',
-    body: 'Elige tu framework. El core es el mismo en todos; solo cambia el adaptador.',
-    install: 'Instalar',
-    define: 'Definir',
-    use: 'Usar',
-    docs: 'Leer la guía completa',
-  },
-  packages: {
-    npm: 'Ver en npm',
-    descriptions: {
-      core: 'Catálogos, MessageFormat 2, claves y parámetros tipados. Sin framework.',
-      angular: 'injectI18n() basado en signals y t() en plantillas. Zoneless por diseño.',
-      analog: 'Rutas de archivo localizadas, idioma cargado antes del SSR y head localizado.',
-      astro: 'Páginas localizadas y mensajes renderizados en servidor para Astro 6 y 7.',
-      tooling: 'Plugins de Vite que generan contratos y validan catálogos al compilar.',
-      cli: 'etyma validate, contract y analyze, pensados para la CI.',
-    },
-  },
-  faq: {
-    eyebrow: 'FAQ',
-    title: 'Lo que preguntan los equipos antes de cambiar.',
-    items: [
-      {
-        question: '¿Etyma necesita SSR?',
-        answer:
-          'No. @etyma/angular funciona en cualquier aplicación Angular. Las rutas localizadas, el renderizado en servidor y el head SEO los aporta @etyma/analog cuando los quieras.',
-      },
-      {
-        question: '¿Qué versiones están soportadas?',
-        answer:
-          'Angular 21 y 22, AnalogJS 2 y 3, y Astro 6 y 7. Cada combinación se comprueba en CI contra el paquete publicado.',
-      },
-      {
-        question: '¿Pueden los traductores trabajar fuera del repositorio?',
-        answer:
-          'Sí. Los catálogos pueden servirse desde cualquier endpoint HTTP. Esta web carga los suyos desde un servicio remoto y aun así comprueba cada clave con un contrato generado.',
-      },
-      {
-        question: '¿MessageFormat 2 está listo para producción?',
-        answer:
-          'Etyma usa la implementación de referencia de Unicode MessageFormat 2. Las funciones estables siempre están disponibles; las draft, como :date y :unit, están activadas por defecto y se pueden desactivar.',
-      },
-      {
-        question: '¿Es open source?',
-        answer:
-          'Sí. Etyma tiene licencia MIT y se desarrolla en abierto en GitHub. Issues y pull requests son bienvenidos.',
-      },
+    reasonsTitle: 'Cuándo no elegir Etyma',
+    reasons: [
+      'Tu aplicación usa Angular 20 o anterior.',
+      'Tus traductores trabajan con archivos XLIFF: [$localize los lee y los genera].',
+      'No quieres código de traducción en el navegador: $localize deja el texto escrito en cada compilación.',
+      'Usas React, Vue o Svelte: no hay adaptador.',
+      'Ya usas Transloco o ngx-translate y no echas en falta claves tipadas ni URLs por idioma.',
     ],
   },
   docs: {
@@ -495,8 +470,11 @@ const es: SiteCopy = {
   },
   nav: {
     menu: 'Menú',
-    start: 'Inicio rápido',
-    faq: 'FAQ',
+    types: 'Tipos',
+    urls: 'URLs',
+    cli: 'CLI',
+    compatibility: 'Compatibilidad',
+    comparison: 'Comparación',
     darkTheme: 'Cambiar al tema oscuro',
     lightTheme: 'Cambiar al tema claro',
   },
@@ -513,8 +491,11 @@ const uk: SiteCopy = {
       'Etyma — типізований i18n-тулкіт для Angular, AnalogJS і Astro: MessageFormat 2, локалізовані URL, перекладений SSR і гідратація без мерехтіння мови.',
   },
   hero: {
+    title: 'Типізований i18n\nдля Angular, AnalogJS та Astro.',
+    lede: 'Ключ із помилкою не компілюється. /es/docs віддається іспанською. Одна команда знаходить переклади, яких бракує.',
+    guide: 'Читати посібник',
+    comparison: 'Переглянути порівняння',
     releaseNotes: 'Нотатки до випуску',
-    getStarted: 'Почати',
     copy: 'Копіювати',
     copied: 'Скопійовано',
     demoLabel: 'Живий перегляд',
@@ -525,102 +506,93 @@ const uk: SiteCopy = {
     rendered: 'Результат',
     userName: 'Ада',
   },
-  stack: { title: 'Створено для стеку, який ви вже використовуєте' },
-  compare: {
-    eyebrow: 'Різниця',
-    title: 'Помилкам i18n місце в редакторі, а не в продакшені.',
-    body: 'Більшість i18n-рішень ламаються тихо, під час виконання. Etyma переносить кожну таку помилку туди, де її хтось побачить першим.',
-    before: 'Без Etyma',
-    after: 'З Etyma',
+  types: {
+    title: 'TypeScript читає ваш каталог.',
+    body: 'Ключі, назви параметрів та їхні типи беруться з вихідного каталогу, у коді та в шаблонах Angular. Це помилки, які TypeScript показує для цього файлу.',
+    example: 'Помилки TypeScript у checkout.ts',
+  },
+  urls: {
+    title: 'Одна URL-адреса, одна мова.',
+    body: 'Так цей сайт відповідає на /es/docs ще до виконання JavaScript. В Angular та AnalogJS каталог передається разом зі сторінкою, тому гідратація не запитує його знову.',
+    example: 'HTML, яким цей сайт відповідає на /es/docs',
+  },
+  cli: {
+    title: 'CLI знаходить повідомлення, якого бракує.',
+    body: 'Цей сайт навмисно залишає одне повідомлення без перекладу. Запустіть команду: вона повідомить про нього й завершиться з кодом 1, що зупиняє CI.',
+  },
+  compatibility: {
+    title: 'Angular 21 і 22, AnalogJS 2 і 3, Astro 6 і 7.',
+    body: 'CI встановлює зібрані пакети в чисті застосунки з цими версіями та збирає їх.',
+    install: 'Встановити',
+    stability: 'Що залишається стабільним у 1.x',
+  },
+  comparison: {
+    title: 'Etyma поруч із Transloco, ngx-translate і $localize.',
+    body: 'Перевірено в грудні 2026 року за документацією та опублікованими типами кожного проєкту.',
     rows: [
       {
-        before: 'Друкарська помилка в ключі потрапляє в продакшен як порожній підпис.',
-        after: 'Невідомі ключі — це помилки TypeScript, у коді та в шаблонах Angular.',
+        feature: 'Невідомий ключ',
+        cells: [
+          'Помилка TypeScript',
+          'Ключ має тип `string` в [опублікованих типах]',
+          'Ключ має тип `string` в [опублікованих типах]; є плагін з утилітами типів',
+          'Без ключів: [ви позначаєте текст] у шаблоні',
+        ],
       },
       {
-        before: 'Сторінка блимає англійською, поки вантажиться мова.',
-        after: 'SSR передає активний каталог, тож гідратація не завантажує його вдруге.',
+        feature: 'Зміна мови',
+        cells: [
+          'Без перезавантаження',
+          '[Під час виконання]',
+          '[Без перезавантаження]',
+          '[Окрема копія застосунку] для кожної мови, у своїй теці',
+        ],
       },
       {
-        before: 'Множина, склеєна конкатенацією рядків.',
-        after: 'Множина MessageFormat 2 за правилами кожної мови.',
+        feature: 'URL для кожної мови',
+        cells: [
+          'Вбудовано в AnalogJS; в Astro — засобами Astro',
+          'У його [змісті документації] немає сторінки про це',
+          'Через [плагін] Localize Router',
+          '[Вбудовано], окрема тека для кожної мови',
+        ],
       },
       {
-        before: 'Написані вручну hreflang розходяться з маршрутами.',
-        after: 'lang, dir, canonical і hreflang оновлюються з кожною навігацією.',
+        feature: 'Множина',
+        cells: [
+          'MessageFormat 2',
+          'ICU, через офіційний [плагін]',
+          'ICU, через [плагін]',
+          '[ICU], вбудовано',
+        ],
       },
       {
-        before: 'Про розбіжності в каталогах повідомляють користувачі.',
-        after: 'etyma validate зупиняє CI, перш ніж розбіжність потрапить у main.',
+        feature: 'SSR',
+        cells: [
+          'Перекладено; каталог передається зі сторінкою',
+          '[Описано]; сама сторінка попереджає, що застаріла',
+          '[Рецепт], щоб не запитувати тексти двічі',
+          'Текст уже є [в кожній збірці]',
+        ],
       },
+      {
+        feature: 'Відсутні переклади',
+        cells: [
+          '`etyma validate`',
+          '[Keys Detective]',
+          '[Плагін] ngx-translate-lint',
+          '[Попередження або помилка] під час збірки',
+        ],
+      },
+      { feature: 'Найстаріший Angular', cells: ['21', '16', '18', 'Той, що у вашому проєкті'] },
     ],
-  },
-  features: {
-    mf2Title: 'Вбудований MessageFormat 2',
-    mf2Body:
-      'Множина, select, числа, дати й валюти за стандартом Unicode, а не за вигаданим синтаксисом.',
-    routesTitle: 'Локалізовані URL',
-    routesBody:
-      '/docs, /es/docs, /uk/docs. Мову визначає URL, тож посилання, пошуковики й кеші узгоджені.',
-    remoteTitle: 'Локальні або віддалені каталоги',
-    remoteBody:
-      'Імпортуйте JSON, вантажте його ліниво або отримуйте через HTTP. Згенерований контракт зберігає типи віддалених каталогів.',
-    signalsTitle: 'Signals, без Zone.js',
-    signalsBody: 'locale(), direction() і ready() — це signals. Без Zone.js і без підписок.',
-  },
-  types: {
-    example: 'Помилки TypeScript у checkout.ts',
-    body: 'Ключі, назви параметрів і їхні типи беруться з вашого каталогу. Неправильно написаний ключ, відсутня змінна чи дата там, де має бути число, — це помилка компіляції і в коді, і в шаблонах Angular.',
-  },
-  start: {
-    eyebrow: 'Швидкий старт',
-    title: 'Від встановлення до перекладеного SSR за три кроки.',
-    body: 'Оберіть фреймворк. Ядро однакове скрізь, змінюється лише адаптер.',
-    install: 'Встановити',
-    define: 'Визначити',
-    use: 'Використати',
-    docs: 'Читати повний посібник',
-  },
-  packages: {
-    npm: 'Відкрити в npm',
-    descriptions: {
-      core: 'Каталоги, MessageFormat 2, типізовані ключі й параметри. Без фреймворку.',
-      angular: 'injectI18n() на signals і t() у шаблонах. Zoneless за задумом.',
-      analog: 'Локалізовані файлові маршрути, мова до SSR і локалізований head.',
-      astro: 'Локалізовані сторінки й серверні повідомлення для Astro 6 і 7.',
-      tooling: 'Vite-плагіни, що генерують контракти й перевіряють каталоги під час збірки.',
-      cli: 'etyma validate, contract і analyze для CI.',
-    },
-  },
-  faq: {
-    eyebrow: 'FAQ',
-    title: 'Що питають команди перед переходом.',
-    items: [
-      {
-        question: 'Чи потрібен Etyma SSR?',
-        answer:
-          'Ні. @etyma/angular працює в будь-якому Angular-застосунку. Локалізовані маршрути, серверний рендеринг і SEO-head додає @etyma/analog, коли вони потрібні.',
-      },
-      {
-        question: 'Які версії підтримуються?',
-        answer:
-          'Angular 21 і 22, AnalogJS 2 і 3 та Astro 6 і 7. Кожну комбінацію перевіряє CI на опублікованих пакетах.',
-      },
-      {
-        question: 'Чи можуть перекладачі працювати поза репозиторієм?',
-        answer:
-          'Так. Каталоги можна віддавати з будь-якого HTTP-ендпоінта. Цей сайт завантажує свої з віддаленого сервісу й однаково перевіряє кожен ключ через згенерований контракт.',
-      },
-      {
-        question: 'Чи готовий MessageFormat 2 до продакшену?',
-        answer:
-          'Etyma використовує еталонну реалізацію Unicode MessageFormat 2. Стабільні функції доступні завжди; чернеткові, як-от :date і :unit, увімкнені за замовчуванням і їх можна вимкнути.',
-      },
-      {
-        question: 'Це open source?',
-        answer:
-          'Так. Etyma має ліцензію MIT і розробляється відкрито на GitHub. Issues і pull requests вітаються.',
-      },
+    reasonsTitle: 'Коли не варто обирати Etyma',
+    reasons: [
+      'Ваш застосунок працює на Angular 20 або старішій версії.',
+      'Ваші перекладачі працюють із файлами XLIFF: [$localize їх читає та створює].',
+      'Ви не хочете коду перекладу в браузері: $localize вбудовує текст у кожну збірку.',
+      'Ви використовуєте React, Vue або Svelte: адаптера немає.',
+      'Ви вже користуєтеся Transloco або ngx-translate, і вам не бракує типізованих ключів чи локалізованих URL-адрес.',
     ],
   },
   docs: {
@@ -689,8 +661,11 @@ const uk: SiteCopy = {
   },
   nav: {
     menu: 'Меню',
-    start: 'Швидкий старт',
-    faq: 'FAQ',
+    types: 'Типи',
+    urls: 'URL-адреси',
+    cli: 'CLI',
+    compatibility: 'Сумісність',
+    comparison: 'Порівняння',
     darkTheme: 'Увімкнути темну тему',
     lightTheme: 'Увімкнути світлу тему',
   },

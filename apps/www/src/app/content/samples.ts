@@ -1,63 +1,24 @@
 interface Sample {
-  readonly language: 'ts' | 'astro';
+  readonly language: 'html';
   readonly code: string;
 }
 
-/** The code shown on the home page. The build colours it; see `vite/site.ts`. */
+/**
+ * The code shown on the home page. The build colours it; see `vite/site.ts`.
+ *
+ * `response` is what this site answers at `/es/docs`, one tag per line. `…` stands for the
+ * attributes left out. `e2e/landing.spec.ts` looks for every line in the real answer.
+ */
 export const SAMPLES = {
-  define: {
-    language: 'ts',
-    code: `// i18n.ts
-import { defineI18n } from '@etyma/core';
-import en from './en.json';
-
-export const i18n = defineI18n({
-  locales: ['en', 'es', 'uk'],
-  sourceLocale: 'en',
-  source: en,
-  loaders: {
-    es: () => import('./es.json'),
-    uk: () => import('./uk.json'),
-  },
-});`,
-  },
-  angular: {
-    language: 'ts',
-    code: `// app.config.ts
-providers: [provideZonelessChangeDetection(), provideEtyma(i18n)]
-
-// any component
-protected readonly i18n = injectI18n(i18n);
-protected readonly t = this.i18n.t;
-
-// template
-<h1>{{ t('home.title') }}</h1>
-<p>{{ t('inbox.count', { count: 3 }) }}</p>`,
-  },
-  analog: {
-    language: 'ts',
-    code: `// app.config.ts
-providers: [
-  provideZonelessChangeDetection(),
-  provideFileRouter(withLocalizedRoutes()),
-  provideClientHydration(withEventReplay()),
-  provideEtyma(i18n),
-  // lang, dir, canonical and hreflang
-  provideEtymaAnalog({ origin: 'https://example.com' }),
-]`,
-  },
-  astro: {
-    language: 'astro',
-    code: `---
-// src/pages/blog.astro
-import { createAstroI18n } from '@etyma/astro';
-import { i18n } from '../i18n';
-
-const etyma = await createAstroI18n(Astro, i18n);
----
-<html lang={etyma.locale} dir={etyma.direction}>
-  <h1>{etyma.t('blog.title')}</h1>
-</html>`,
+  response: {
+    language: 'html',
+    code: `<html lang="es" …>
+<title>Empieza con Etyma | Etyma</title>
+<link rel="canonical" href="https://etyma.andersseen.dev/es/docs" …>
+<link rel="alternate" … hreflang="en" href="https://etyma.andersseen.dev/docs">
+<link rel="alternate" … hreflang="es" href="https://etyma.andersseen.dev/es/docs">
+<link rel="alternate" … hreflang="uk" href="https://etyma.andersseen.dev/uk/docs">
+<h1 …>Empieza con Etyma</h1>`,
   },
 } as const satisfies Readonly<Record<string, Sample>>;
 

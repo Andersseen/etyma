@@ -10,7 +10,7 @@ test.describe('direct visits', () => {
   test('the source locale is served from the root', async ({ page }) => {
     await page.goto('/');
 
-    await expect(title(page)).toHaveText('Typed i18n. Real SSR. Clean Angular APIs.');
+    await expect(title(page)).toHaveText('Typed i18n for Angular, AnalogJS and Astro.');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     expect(new URL(page.url()).pathname).toBe('/');
   });
@@ -18,14 +18,14 @@ test.describe('direct visits', () => {
   test('a Spanish URL renders Spanish', async ({ page }) => {
     await page.goto('/es');
 
-    await expect(title(page)).toHaveText('i18n tipado. SSR real. APIs limpias para Angular.');
+    await expect(title(page)).toHaveText('i18n tipado para Angular, AnalogJS y Astro.');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   });
 
   test('a Ukrainian URL renders Ukrainian', async ({ page }) => {
     await page.goto('/uk');
 
-    await expect(title(page)).toHaveText('Типізована i18n. Справжній SSR. Чисті Angular API.');
+    await expect(title(page)).toHaveText('Типізований i18n для Angular, AnalogJS та Astro.');
     await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
   });
 
@@ -49,10 +49,10 @@ test.describe('navigation', () => {
   test('header navigation is landing-focused', async ({ page }) => {
     await page.goto('/uk');
 
-    await page.getByTestId('nav-workflow').click();
+    await page.getByTestId('nav-urls').click();
 
-    await expect(page).toHaveURL('/uk#workflow');
-    await expect(page.locator('#workflow')).toBeVisible();
+    await expect(page).toHaveURL('/uk#urls');
+    await expect(page.locator('#urls')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
   });
 
@@ -68,9 +68,9 @@ test.describe('navigation', () => {
   test('the primary navigation stays on landing sections', async ({ page }) => {
     await page.goto('/uk');
 
-    await expect(page.getByTestId('nav-features')).toHaveAttribute('href', '/uk#features');
-    await expect(page.getByTestId('nav-workflow')).toHaveAttribute('href', '/uk#workflow');
-    await expect(page.getByTestId('nav-packages')).toHaveAttribute('href', '/uk#packages');
+    await expect(page.getByTestId('nav-types')).toHaveAttribute('href', '/uk#types');
+    await expect(page.getByTestId('nav-urls')).toHaveAttribute('href', '/uk#urls');
+    await expect(page.getByTestId('nav-comparison')).toHaveAttribute('href', '/uk#comparison');
   });
 });
 
