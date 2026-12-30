@@ -44,6 +44,7 @@ export interface SiteCopy {
     readonly signalsTitle: string;
     readonly signalsBody: string;
   };
+  readonly types: { readonly body: string };
   readonly start: {
     readonly eyebrow: string;
     readonly title: string;
@@ -160,6 +161,9 @@ const en: SiteCopy = {
       'Import JSON, lazy-load it or fetch it over HTTP. A generated contract keeps remote catalogs typed.',
     signalsTitle: 'Signals, zoneless',
     signalsBody: 'locale(), direction() and ready() are signals. No Zone.js, no subscriptions.',
+  },
+  types: {
+    body: 'Keys, parameter names and parameter types come from your catalog. A mistyped key, a missing variable or a date where a number belongs is a compile error, in code and in Angular templates.',
   },
   start: {
     eyebrow: 'Quick start',
@@ -336,6 +340,9 @@ const es: SiteCopy = {
     signalsTitle: 'Signals, sin Zone.js',
     signalsBody: 'locale(), direction() y ready() son signals. Sin Zone.js y sin suscripciones.',
   },
+  types: {
+    body: 'Las claves, los nombres de los parámetros y sus tipos salen de tu catálogo. Una clave mal escrita, una variable que falta o una fecha donde va un número es un error de compilación, en el código y en las plantillas de Angular.',
+  },
   start: {
     eyebrow: 'Inicio rápido',
     title: 'De la instalación al SSR traducido en tres pasos.',
@@ -509,6 +516,9 @@ const uk: SiteCopy = {
       'Імпортуйте JSON, вантажте його ліниво або отримуйте через HTTP. Згенерований контракт зберігає типи віддалених каталогів.',
     signalsTitle: 'Signals, без Zone.js',
     signalsBody: 'locale(), direction() і ready() — це signals. Без Zone.js і без підписок.',
+  },
+  types: {
+    body: 'Ключі, назви параметрів і їхні типи беруться з вашого каталогу. Неправильно написаний ключ, відсутня змінна чи дата там, де має бути число, — це помилка компіляції і в коді, і в шаблонах Angular.',
   },
   start: {
     eyebrow: 'Швидкий старт',

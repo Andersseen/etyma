@@ -1014,6 +1014,13 @@ code {
   font-size: 0.85rem;
 }
 
+/* Prose from a tool, not source code: a line that does not fit goes on below. */
+.bento-code code,
+.terminal code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .squiggle {
   text-decoration: underline wavy #fb7185;
   text-decoration-skip-ink: none;

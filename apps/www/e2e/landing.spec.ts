@@ -1,3 +1,6 @@
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
+
 import { expect, test } from '@playwright/test';
 
 test.describe('landing page', () => {
@@ -29,5 +32,23 @@ test.describe('landing page', () => {
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.ok()).toBe(true);
     expect(await sitemap.text()).toContain('hreflang="x-default"');
+  });
+});
+
+test.describe('the terminal on the home page', () => {
+  test('shows what its command prints', async ({ page }) => {
+    await page.goto('/');
+
+    const text = await page.locator('.terminal pre').innerText();
+    const [, command = '', output = ''] = /^\$ ((?:.*\\\n)*.*)\n([\s\S]*)$/m.exec(text) ?? [];
+    expect(command).toMatch(/^npx @etyma\/cli validate /);
+
+    // The CLI of this repository, in place of the published one.
+    const bin = resolve(import.meta.dirname, '../../../packages/cli/dist/bin.js');
+    const run = spawnSync('bash', ['-c', command.replace('npx @etyma/cli', `node "${bin}"`)], {
+      encoding: 'utf8',
+    });
+
+    expect(run.stdout.trim()).toBe(output.trim());
   });
 });

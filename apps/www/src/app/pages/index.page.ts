@@ -45,9 +45,10 @@ import samples from 'virtual:etyma-samples';
 import { CodeBlock } from '../components/code-block';
 import { CopyButton } from '../components/copy-button';
 import { LiveDemo } from '../components/live-demo';
+import { CLI_EXAMPLE } from '../content/cli-example';
 import type { SampleName } from '../content/samples';
 import { siteCopy, type PackageName } from '../content/site-copy';
-import contract from '../i18n/etyma.generated';
+import { TYPE_EXAMPLE } from '../content/type-example';
 import { injectAppI18n } from '../i18n/inject';
 import { injectPageSeo } from '../seo/page-seo';
 
@@ -285,11 +286,8 @@ const PACKAGES: readonly PackageName[] = ['core', 'angular', 'analog', 'astro', 
             <volt-card-description>{{ t('home.featureTypedBody') }}</volt-card-description>
           </volt-card-header>
           <volt-card-content>
-            <pre
-              class="bento-code"
-              aria-hidden="true"
-            ><code><span class="tok-fn">t</span>(<span class="tok-str">'checkout.total'</span>, {{ '{' }} <span class="tok-key">amount</span>: <span class="squiggle">'12'</span> {{ '}' }});
-<span class="tok-err">✕ Type 'string' is not assignable to type 'number'.</span></code></pre>
+            <pre class="bento-code" aria-hidden="true"><code>{{ typo?.code }}
+<span class="tok-err">✕ {{ typo?.error }}</span></code></pre>
           </volt-card-content>
         </volt-card>
         <volt-card class="bento-ssr" moveInView="fade-up" moveWhileHover="lift">
@@ -361,12 +359,11 @@ const PACKAGES: readonly PackageName[] = ['core', 'angular', 'analog', 'astro', 
           t('home.typesEyebrow')
         }}</volt-badge>
         <h2 id="types-title">{{ t('home.typesTitle') }}</h2>
-        <p>{{ t('home.typesBody') }}</p>
+        <p>{{ copy().types.body }}</p>
       </div>
       <div class="editor" moveInView="fade-left" aria-label="TypeScript errors caught by Etyma">
-        <div class="editor-tab"><span>home.component.ts</span></div>
-        <pre><code>@for (line of typeLines; track $index) {<span class="editor-line" [class.has-error]="line.error"><span class="editor-no" aria-hidden="true">{{ $index + 1 }}</span><span [class.squiggle]="line.error">{{ line.code }}</span>@if (line.error) {<span class="editor-error">{{ line.error }}</span>}</span>
-}</code></pre>
+        <div class="editor-tab"><span>checkout.ts</span></div>
+        <pre><code>@for (line of typeLines; track $index) {<span class="editor-line" [class.has-error]="line.error"><span class="editor-no" aria-hidden="true">{{ $index + 1 }}</span><span [class.squiggle]="line.error">{{ line.code }}</span>@if (line.error) {<span class="editor-error">{{ line.error }}</span>}</span>}</code></pre>
       </div>
     </section>
 
@@ -482,14 +479,10 @@ const PACKAGES: readonly PackageName[] = ['core', 'angular', 'analog', 'astro', 
           <i></i><i></i><i></i>
           <span><lmn-command-line [size]="14" /> ci.sh</span>
         </div>
-        <pre><code><span class="tok-dim"># validate every locale against the source</span>
-<span class="tok-prompt">$</span> etyma validate --remote "{{ remotePattern }}" \\
-    --locales en,es,uk --source en
-<span class="tok-ok">✓ 3 locales</span>
-<span class="tok-ok">✓ {{ messageCount }} messages</span>
-<span class="tok-ok">✓ Catalogs are valid</span>
-
-<span class="tok-prompt">$</span> pnpm typecheck &amp;&amp; pnpm build</code></pre>
+        <pre><code><span class="tok-dim"># "docs.sourceOnly" has no translation on purpose: the guide shows the fallback with it</span>
+<span class="tok-prompt">$</span> {{ cliCommand }}
+@for (line of cliOutput; track $index) {<span [class.tok-err]="line.startsWith('ERROR') || line.startsWith('✗')">{{ line }}
+</span>}</code></pre>
       </div>
     </section>
 
@@ -673,8 +666,6 @@ export default class HomePage {
   protected readonly repoUrl = REPO_URL;
   protected readonly releasesUrl = `${REPO_URL}/releases`;
   protected readonly installCommand = 'pnpm add @etyma/core @etyma/angular';
-  protected readonly remotePattern = 'https://glossa.andersseen.dev/i18n/etyma-www/{locale}.json';
-  protected readonly messageCount = contract.keys.length;
   protected readonly frameworks = FRAMEWORKS;
   protected readonly samples = samples;
   protected readonly packages = PACKAGES;
@@ -713,21 +704,11 @@ export default class HomePage {
       .filter(line => line.length > 0),
   );
 
-  protected readonly typeLines: readonly { code: string; error?: string }[] = [
-    { code: 'const { t } = injectI18n(i18n);' },
-    { code: '' },
-    { code: "t('home.title');" },
-    {
-      code: "t('home.titel');",
-      error: `Argument of type '"home.titel"' is not assignable to parameter of type MessageKey.`,
-    },
-    { code: "t('footer.rights');", error: "Expected 2 arguments, but got 1. 'year' is required." },
-    {
-      code: "t('footer.rights', { year: 'x' });",
-      error: "Type 'string' is not assignable to type 'number'.",
-    },
-    { code: "t('footer.rights', { year: 2026 });" },
-  ];
+  protected readonly typeLines = TYPE_EXAMPLE;
+  /** The first of those mistakes, which is the one that explains itself. */
+  protected readonly typo = TYPE_EXAMPLE.find(({ error }) => error !== undefined);
+  protected readonly cliCommand = CLI_EXAMPLE.command.join('\n');
+  protected readonly cliOutput = CLI_EXAMPLE.output;
 
   constructor() {
     injectPageSeo(() => {
