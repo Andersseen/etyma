@@ -13,7 +13,6 @@ import { injectAppI18n } from '../../i18n/inject';
       id="analog"
       [content]="content"
       [eyebrow]="t('themes.eyebrow')"
-      [heading]="t('themes.title')"
       [lede]="t('themes.lede')"
     />
   `,

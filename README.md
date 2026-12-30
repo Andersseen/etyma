@@ -114,6 +114,20 @@ other way around, and never reaches past it to `core` directly.
 | [`apps/www`](apps/www)               | Official website built with AnalogJS, Volt UI, Tailwind 4, Angular Movement and Lumen. |
 | [`apps/playground`](apps/playground) | Dogfooding app that exercises Etyma as a production Cloudflare Pages build.            |
 
+## Install
+
+For Angular and AnalogJS:
+
+```sh
+pnpm add @etyma/core @etyma/angular @etyma/analog
+```
+
+For Astro:
+
+```sh
+pnpm add @etyma/core @etyma/astro
+```
+
 ## Supported stack
 
 |                 | Version                                                        |
@@ -133,20 +147,6 @@ Angular, Analog and Astro compatibility are all verified by building clean appli
 against packed tarballs, not workspace symlinks - see
 [`packages/astro`](packages/astro#readme) for the Astro-specific setup, including the
 `{ path, codes }` locale form.
-
-## Install
-
-For Angular and AnalogJS:
-
-```sh
-pnpm add @etyma/core @etyma/angular @etyma/analog
-```
-
-For Astro:
-
-```sh
-pnpm add @etyma/core @etyma/astro
-```
 
 ## Define catalogs
 

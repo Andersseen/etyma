@@ -10,13 +10,7 @@ import { injectAppI18n } from '../../i18n/inject';
   imports: [Docs],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-docs
-      id="cli"
-      [content]="content"
-      eyebrow="&#64;etyma/cli"
-      [heading]="copy().title"
-      [lede]="copy().lede"
-    />
+    <app-docs id="cli" [content]="content" eyebrow="&#64;etyma/cli" [lede]="copy().lede" />
   `,
 })
 export default class CliDocsPage {

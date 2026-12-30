@@ -243,6 +243,9 @@ import { injectLocaleLinks } from './i18n/locale-links';
           <nav class="footer-col" [attr.aria-label]="copy().footer.project">
             <h2>{{ copy().footer.project }}</h2>
             <a [href]="repoUrl" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://etyma-playground.pages.dev" target="_blank" rel="noopener">{{
+              copy().docs.playground
+            }}</a>
             <a [href]="repoUrl + '/releases'" target="_blank" rel="noopener">{{
               copy().footer.releases
             }}</a>

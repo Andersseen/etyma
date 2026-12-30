@@ -74,11 +74,23 @@ export interface SiteCopy {
     /** Says that the page goes on in English; `null` in English. */
     readonly englishOnly: string | null;
     readonly nav: Readonly<Record<DocPageId, string>>;
-    readonly astro: PageHeading;
-    readonly messages: PageHeading;
-    readonly remote: PageHeading;
-    readonly cli: PageHeading;
-    readonly recipes: PageHeading & { readonly eyebrow: string };
+    /** What each page is for, as its heading and its title in a search engine. */
+    readonly titles: Readonly<Record<DocPageId, string>>;
+    readonly playground: string;
+    readonly changelog: string;
+    readonly search: {
+      readonly open: string;
+      readonly label: string;
+      readonly results: string;
+      readonly none: string;
+      readonly failed: string;
+      readonly close: string;
+    };
+    readonly astro: PageLede;
+    readonly messages: PageLede;
+    readonly remote: PageLede;
+    readonly cli: PageLede;
+    readonly recipes: PageLede & { readonly eyebrow: string };
     readonly example: { readonly title: string; readonly body: string };
   };
   readonly footer: {
@@ -100,8 +112,7 @@ export interface SiteCopy {
   readonly notFound: { readonly title: string; readonly body: string; readonly home: string };
 }
 
-interface PageHeading {
-  readonly title: string;
+interface PageLede {
   readonly lede: string;
 }
 
@@ -237,25 +248,40 @@ const en: SiteCopy = {
       cli: 'CLI',
       recipes: 'Recipes',
     },
+    titles: {
+      guide: 'Get started with Etyma',
+      angular: 'Use Etyma with Angular',
+      analog: 'Use Etyma with AnalogJS',
+      astro: 'Use Etyma with Astro',
+      messages: 'Write messages with MessageFormat 2',
+      'remote-catalogs': 'Load catalogs from a URL',
+      cli: 'Check catalogs with the Etyma CLI',
+      recipes: 'Recipes: a sitemap and the first visit',
+    },
+    playground: 'Playground',
+    changelog: 'Changelog',
+    search: {
+      open: 'Search',
+      label: 'Search the documentation',
+      results: 'Results',
+      none: 'Nothing found. Try another word.',
+      failed: 'The search could not be loaded. Close it and try again.',
+      close: 'Close',
+    },
     astro: {
-      title: 'Localized Astro pages, translated on the server.',
       lede: 'Astro keeps its own i18n routing. Etyma adds typed messages, localized paths and the SEO data your layout prints.',
     },
     messages: {
-      title: 'Write messages in MessageFormat 2.',
       lede: 'Plurals, selects, numbers and dates follow the rules of each language, and TypeScript knows which params every message needs.',
     },
     remote: {
-      title: 'Load catalogs from a CDN, a CMS or any URL.',
       lede: 'Edit texts without a deploy, keep typed keys, and keep serving pages when the remote is slow or down.',
     },
     cli: {
-      title: 'Check every catalog from the command line.',
       lede: 'etyma validate, contract and analyze find missing, stale and unused messages before they reach production.',
     },
     recipes: {
       eyebrow: 'Recipes',
-      title: 'Small pieces most multilingual sites need.',
       lede: 'A sitemap with every language, and a first visit in the language of the browser. Copy them and adapt them.',
     },
     example: {
@@ -417,25 +443,40 @@ const es: SiteCopy = {
       cli: 'CLI',
       recipes: 'Recetas',
     },
+    titles: {
+      guide: 'Empieza con Etyma',
+      angular: 'Usa Etyma con Angular',
+      analog: 'Usa Etyma con AnalogJS',
+      astro: 'Usa Etyma con Astro',
+      messages: 'Escribe mensajes con MessageFormat 2',
+      'remote-catalogs': 'Carga los catálogos desde una URL',
+      cli: 'Comprueba los catálogos con la CLI de Etyma',
+      recipes: 'Recetas: un sitemap y la primera visita',
+    },
+    playground: 'Playground',
+    changelog: 'Registro de cambios',
+    search: {
+      open: 'Buscar',
+      label: 'Buscar en la documentación (en inglés)',
+      results: 'Resultados',
+      none: 'No hay resultados. Prueba con otra palabra en inglés.',
+      failed: 'No se pudo cargar el buscador. Ciérralo y vuelve a intentarlo.',
+      close: 'Cerrar',
+    },
     astro: {
-      title: 'Páginas Astro localizadas y traducidas en el servidor.',
       lede: 'Astro mantiene sus propias rutas por idioma. Etyma añade mensajes tipados, rutas localizadas y los datos SEO que imprime tu layout.',
     },
     messages: {
-      title: 'Escribe los mensajes en MessageFormat 2.',
       lede: 'Los plurales, selectores, números y fechas siguen las reglas de cada idioma, y TypeScript sabe qué parámetros necesita cada mensaje.',
     },
     remote: {
-      title: 'Carga los catálogos desde un CDN, un CMS o cualquier URL.',
       lede: 'Cambia textos sin desplegar, conserva las claves tipadas y sigue sirviendo páginas aunque el servidor remoto vaya lento o esté caído.',
     },
     cli: {
-      title: 'Comprueba todos los catálogos desde la terminal.',
       lede: 'etyma validate, contract y analyze encuentran mensajes que faltan, sobran o ya no se usan antes de llegar a producción.',
     },
     recipes: {
       eyebrow: 'Recetas',
-      title: 'Piezas pequeñas que necesita casi cualquier web multilingüe.',
       lede: 'Un sitemap con todos los idiomas y una primera visita en el idioma del navegador. Cópialas y adáptalas.',
     },
     example: {
@@ -596,25 +637,40 @@ const uk: SiteCopy = {
       cli: 'CLI',
       recipes: 'Рецепти',
     },
+    titles: {
+      guide: 'Початок роботи з Etyma',
+      angular: 'Використовуйте Etyma з Angular',
+      analog: 'Використовуйте Etyma з AnalogJS',
+      astro: 'Використовуйте Etyma з Astro',
+      messages: 'Пишіть повідомлення з MessageFormat 2',
+      'remote-catalogs': 'Завантажуйте каталоги за URL-адресою',
+      cli: 'Перевіряйте каталоги за допомогою Etyma CLI',
+      recipes: 'Рецепти: sitemap і перший візит',
+    },
+    playground: 'Playground',
+    changelog: 'Журнал змін',
+    search: {
+      open: 'Пошук',
+      label: 'Пошук у документації (англійською)',
+      results: 'Результати',
+      none: 'Нічого не знайдено. Спробуйте інше слово англійською.',
+      failed: 'Не вдалося завантажити пошук. Закрийте його та спробуйте ще раз.',
+      close: 'Закрити',
+    },
     astro: {
-      title: 'Локалізовані сторінки Astro з перекладом на сервері.',
       lede: 'Astro зберігає власну маршрутизацію за мовами. Etyma додає типізовані повідомлення, локалізовані шляхи й SEO-дані для вашого layout.',
     },
     messages: {
-      title: 'Пишіть повідомлення у MessageFormat 2.',
       lede: 'Множина, вибір, числа й дати дотримуються правил кожної мови, а TypeScript знає, які параметри потрібні кожному повідомленню.',
     },
     remote: {
-      title: 'Завантажуйте каталоги з CDN, CMS або будь-якої URL-адреси.',
       lede: 'Змінюйте тексти без деплою, зберігайте типізовані ключі й віддавайте сторінки, навіть коли віддалений сервер повільний або недоступний.',
     },
     cli: {
-      title: 'Перевіряйте всі каталоги з командного рядка.',
       lede: 'etyma validate, contract і analyze знаходять відсутні, зайві й невикористані повідомлення до того, як вони потраплять у продакшен.',
     },
     recipes: {
       eyebrow: 'Рецепти',
-      title: 'Невеликі рішення, потрібні майже кожному багатомовному сайту.',
       lede: 'Sitemap з усіма мовами та перший візит мовою браузера. Скопіюйте їх і адаптуйте.',
     },
     example: {

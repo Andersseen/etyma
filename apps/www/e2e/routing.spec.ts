@@ -32,7 +32,7 @@ test.describe('direct visits', () => {
   test('a deep localized URL renders in its own language', async ({ page }) => {
     await page.goto('/es/docs/angular');
 
-    await expect(title(page)).toHaveText('Bindings Angular con signals y sin ceremonia runtime.');
+    await expect(title(page)).toHaveText('Usa Etyma con Angular');
     await expect(page.getByTestId('lede')).toContainText('Los componentes inyectan');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   });
@@ -40,9 +40,7 @@ test.describe('direct visits', () => {
   test('a page is not mistaken for a locale', async ({ page }) => {
     await page.goto('/docs/angular');
 
-    await expect(title(page)).toHaveText(
-      'Signal-native Angular bindings without runtime ceremony.',
-    );
+    await expect(title(page)).toHaveText('Use Etyma with Angular');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 });
@@ -64,7 +62,7 @@ test.describe('navigation', () => {
     await page.getByTestId('docs-nav-angular').click();
 
     await expect(page).toHaveURL('/es/docs/angular');
-    await expect(title(page)).toHaveText('Bindings Angular con signals y sin ceremonia runtime.');
+    await expect(title(page)).toHaveText('Usa Etyma con Angular');
   });
 
   test('the primary navigation stays on landing sections', async ({ page }) => {
@@ -83,7 +81,7 @@ test.describe('switching language', () => {
     await switchLocale(page, 'uk');
 
     await expect(page).toHaveURL('/uk/docs/angular');
-    await expect(title(page)).toHaveText('Angular bindings на signals без runtime-церемонії.');
+    await expect(title(page)).toHaveText('Використовуйте Etyma з Angular');
     await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
   });
 
@@ -93,9 +91,7 @@ test.describe('switching language', () => {
     await switchLocale(page, 'en');
 
     await expect(page).toHaveURL('/docs/angular');
-    await expect(title(page)).toHaveText(
-      'Signal-native Angular bindings without runtime ceremony.',
-    );
+    await expect(title(page)).toHaveText('Use Etyma with Angular');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
@@ -105,7 +101,7 @@ test.describe('switching language', () => {
     await switchLocale(page, 'es');
 
     await expect(page).toHaveURL('/es/docs');
-    await expect(title(page)).toHaveText('Define i18n una vez y deja que la URL elija el idioma.');
+    await expect(title(page)).toHaveText('Empieza con Etyma');
   });
 
   test('preserves query strings and fragments when switching locale', async ({ page }) => {
@@ -114,7 +110,7 @@ test.describe('switching language', () => {
     await switchLocale(page, 'uk');
 
     await expect(page).toHaveURL('/uk/docs?tab=api#example');
-    await expect(title(page)).toHaveText('Визнач i18n один раз і дай URL вибирати мову.');
+    await expect(title(page)).toHaveText('Початок роботи з Etyma');
   });
 
   test('switches between two secondary locales without losing the logical page', async ({
@@ -124,13 +120,11 @@ test.describe('switching language', () => {
 
     await switchLocale(page, 'uk');
     await expect(page).toHaveURL('/uk/docs/analog');
-    await expect(title(page)).toHaveText('Маршрути, SEO і SSR AnalogJS навколо локалізованих URL.');
+    await expect(title(page)).toHaveText('Використовуйте Etyma з AnalogJS');
 
     await switchLocale(page, 'es');
     await expect(page).toHaveURL('/es/docs/analog');
-    await expect(title(page)).toHaveText(
-      'Rutas, SEO y SSR de AnalogJS alrededor de URLs localizadas.',
-    );
+    await expect(title(page)).toHaveText('Usa Etyma con AnalogJS');
   });
 
   test('marks the active language in the switcher', async ({ page }) => {

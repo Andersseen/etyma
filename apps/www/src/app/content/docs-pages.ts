@@ -28,8 +28,8 @@ export const DOC_PAGES = [
       {
         file: 'README.md',
         only: [
-          'Supported stack',
           'Install',
+          'Supported stack',
           'Define catalogs',
           'Minimal Angular setup',
           'Minimal Analog setup',

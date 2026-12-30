@@ -2,7 +2,9 @@ import { DOCUMENT, Location } from '@angular/common';
 import { effect, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
+import { siteCopy } from '../content/site-copy';
 import { injectAppI18n } from '../i18n/inject';
+import { I18N_PROJECT } from '../i18n/project';
 import { SITE_ORIGIN } from './site';
 
 export interface PageSeo {
@@ -44,7 +46,7 @@ export function injectPageSeo(read: () => PageSeo): void {
     const bare = location.path().replace(/[?#].*$/, '');
     const path = bare === '' ? '/' : bare;
     const url = `${SITE_ORIGIN}${location.prepareExternalUrl(path)}`;
-    const image = `${SITE_ORIGIN}/og.jpg`;
+    const image = `${SITE_ORIGIN}/${locale === I18N_PROJECT.sourceLocale ? 'og' : `og-${locale}`}.jpg`;
     const siteName = i18n.t('seo.siteName');
 
     title.setTitle(page.title);
@@ -68,7 +70,7 @@ export function injectPageSeo(read: () => PageSeo): void {
       ['og:image', image],
       ['og:image:width', '1200'],
       ['og:image:height', '630'],
-      ['og:image:alt', page.title],
+      ['og:image:alt', `${siteName}. ${siteCopy(locale).footer.tagline}`],
       ['og:locale', OG_LOCALES[locale] ?? locale],
     ] as const) {
       meta.updateTag({ property, content });

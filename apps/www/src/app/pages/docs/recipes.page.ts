@@ -10,13 +10,7 @@ import { injectAppI18n } from '../../i18n/inject';
   imports: [Docs],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-docs
-      id="recipes"
-      [content]="content"
-      [eyebrow]="copy().eyebrow"
-      [heading]="copy().title"
-      [lede]="copy().lede"
-    />
+    <app-docs id="recipes" [content]="content" [eyebrow]="copy().eyebrow" [lede]="copy().lede" />
   `,
 })
 export default class RecipesDocsPage {

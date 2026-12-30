@@ -112,7 +112,8 @@ test.describe('localized SEO metadata', () => {
     expect(html).toMatch(/<title>Etyma — [^<]+<\/title>/);
     expect(html).toContain('<meta name="description" content="Etyma es un toolkit');
     expect(html).toContain(`<meta property="og:url" content="${SITE_ORIGIN}/es"`);
-    expect(html).toContain(`<meta property="og:image" content="${SITE_ORIGIN}/og.jpg"`);
+    expect(html).toContain(`<meta property="og:image" content="${SITE_ORIGIN}/og-es.jpg"`);
+    expect((await request.get('/og-es.jpg')).headers()['content-type']).toBe('image/jpeg');
     expect(html).toContain('<meta property="og:locale" content="es_ES"');
     expect(html).toContain('"@type":"FAQPage"');
   });
@@ -124,9 +125,12 @@ test.describe('localized SEO metadata', () => {
     await page.getByTestId('docs-nav-angular').click();
     await expect(page).toHaveURL('/uk/docs/angular');
 
-    await expect(page).toHaveTitle('Angular bindings на signals без runtime-церемонії. | Etyma');
+    await expect(page).toHaveTitle('Використовуйте Etyma з Angular | Etyma');
     await expect(page.locator('meta[name="description"]')).toHaveCount(1);
-    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
+    expect(
+      await page.locator('script[type="application/ld+json"]').first().textContent(),
+    ).toContain('Використовуйте Etyma з Angular');
   });
 });
 

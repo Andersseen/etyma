@@ -120,4 +120,22 @@ describe('createDocs', () => {
       expect(text(sample.html)).toBe(sample.code);
     }
   });
+
+  it('writes every section into the search index as plain text', () => {
+    const docs = createDocs(
+      [{ id: 'a', path: '/docs', sources: [{ file: 'README.md', only: ['Install'] }] }],
+      root,
+    );
+
+    expect(docs.search()).toEqual([
+      {
+        page: 'a',
+        path: '/docs',
+        id: 'install',
+        heading: 'Install',
+        text: 'See core, below, law.',
+      },
+      { page: 'a', path: '/docs', id: 'details', heading: 'Details', text: 'More.' },
+    ]);
+  });
 });

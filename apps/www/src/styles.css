@@ -1808,6 +1808,104 @@ app-language-menu {
   font-weight: 700;
 }
 
+/* What is not a page of the guide starts a group of its own. */
+.docs-nav .docs-nav-extra {
+  margin-top: 0.8rem;
+}
+
+.docs-toc-mobile {
+  display: none;
+  margin-top: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.docs-toc-mobile summary {
+  padding: 0.7rem 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.docs-toc-mobile nav {
+  display: grid;
+  padding: 0 0.4rem 0.6rem;
+}
+
+.docs-toc-mobile a {
+  padding: 0.5rem;
+  color: var(--soft);
+}
+
+.docs-search-open {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.docs-search {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: min(36rem, calc(100dvh - 4rem));
+  margin: 4rem auto auto;
+  padding: 0;
+  color: var(--ink);
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.docs-search::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.docs-search-box {
+  padding: 0.9rem;
+}
+
+.docs-search-head {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.docs-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  color: var(--ink);
+  font-size: 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.docs-search-status {
+  min-height: 1.5rem;
+  margin: 0.6rem 0.2rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.docs-search li a {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+}
+
+.docs-search li a:hover {
+  background: var(--panel);
+}
+
+.docs-search li :is(small, span) {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.docs-search mark {
+  color: inherit;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
 .docs-main {
   min-width: 0;
   max-width: 54rem;
@@ -2033,6 +2131,14 @@ app-language-menu {
 
   .docs-toc {
     display: none;
+  }
+
+  .docs-toc-mobile {
+    display: block;
+  }
+
+  .docs-nav .docs-nav-extra {
+    margin-top: 0;
   }
 
   .docs-main .page-hero {

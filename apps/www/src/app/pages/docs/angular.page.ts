@@ -13,7 +13,6 @@ import { injectAppI18n } from '../../i18n/inject';
       id="angular"
       [content]="content"
       [eyebrow]="t('button.eyebrow')"
-      [heading]="t('button.title')"
       [lede]="t('button.lede')"
     />
   `,
