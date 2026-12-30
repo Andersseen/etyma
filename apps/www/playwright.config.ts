@@ -20,7 +20,13 @@ export default defineConfig({
     baseURL,
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Everything runs in Chromium. The layout runs in the other engines too, because each one
+  // sizes grids, tables and unbreakable text its own way.
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /layout\.spec\.ts/ },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /layout\.spec\.ts/ },
+  ],
 
   // The suite runs against the Cloudflare production build under Wrangler, not against the
   // dev server. Server rendering, hydration and the worker runtime are exactly the things

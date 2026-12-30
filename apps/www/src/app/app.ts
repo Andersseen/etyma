@@ -99,7 +99,7 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
             </span>
           </a>
 
-          <volt-navigation-menu class="mx-auto hidden md:block" orientation="horizontal">
+          <volt-navigation-menu class="mx-auto hidden lg:block" orientation="horizontal">
             <volt-navigation-menu-list class="nav-list">
               <volt-navigation-menu-item>
                 <a
@@ -158,11 +158,11 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
             </volt-navigation-menu-list>
           </volt-navigation-menu>
 
-          <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <div class="header-actions ml-auto flex items-center gap-1.5 sm:gap-2">
             <volt-button
               variant="outline"
               size="sm"
-              class="menu-trigger md:hidden"
+              class="menu-trigger lg:hidden"
               [voltDropdownMenu]="mobileMenu"
               placement="bottom-end"
               data-testid="menu-trigger"
