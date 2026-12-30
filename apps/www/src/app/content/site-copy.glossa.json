@@ -1,6 +1,7 @@
 {
   "en": {
     "site.seo.description": "Etyma is a typed i18n toolkit for Angular, AnalogJS and Astro: MessageFormat 2, localized URLs, translated SSR and hydration without a flash of the wrong language.",
+    "site.hero.releaseNotes": "Release notes",
     "site.hero.getStarted": "Get started",
     "site.hero.copy": "Copy",
     "site.hero.copied": "Copied",
@@ -103,6 +104,7 @@
   },
   "es": {
     "site.seo.description": "Etyma es un toolkit de i18n tipado para Angular, AnalogJS y Astro: MessageFormat 2, URLs localizadas, SSR traducido e hidratación sin parpadeos de idioma.",
+    "site.hero.releaseNotes": "Notas de la versión",
     "site.hero.getStarted": "Empezar",
     "site.hero.copy": "Copiar",
     "site.hero.copied": "Copiado",
@@ -206,6 +208,7 @@
   },
   "uk": {
     "site.seo.description": "Etyma — типізований i18n-тулкіт для Angular, AnalogJS і Astro: MessageFormat 2, локалізовані URL, перекладений SSR і гідратація без мерехтіння мови.",
+    "site.hero.releaseNotes": "Нотатки до випуску",
     "site.hero.getStarted": "Почати",
     "site.hero.copy": "Копіювати",
     "site.hero.copied": "Скопійовано",

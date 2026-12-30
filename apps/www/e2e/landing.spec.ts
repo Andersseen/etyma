@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { expect, test } from '@playwright/test';
@@ -32,6 +33,24 @@ test.describe('landing page', () => {
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.ok()).toBe(true);
     expect(await sitemap.text()).toContain('hreflang="x-default"');
+  });
+});
+
+test.describe('facts on the home page', () => {
+  test('the version is the released one, and Astro is named with the others', async ({ page }) => {
+    const { version } = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '../../../packages/core/package.json'), 'utf8'),
+    ) as { version: string };
+
+    for (const path of ['/', '/es', '/uk']) {
+      await page.goto(path);
+
+      await expect(page.getByTestId('brand')).toContainText(`v${version}`);
+      await expect(page.locator('.hero-badge')).toContainText(`Etyma ${version}`);
+      await expect(page).toHaveTitle(/Angular, AnalogJS .+ Astro/);
+      await expect(page.getByTestId('tagline')).toContainText('Astro');
+      await expect(page.locator('.proof-grid')).toContainText('2.6–2.9 · 3.x');
+    }
   });
 });
 

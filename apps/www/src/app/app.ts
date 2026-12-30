@@ -9,14 +9,11 @@ import {
   signal,
 } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
-import type { Locale } from '@etyma/core';
 import {
   applyVoltTheme,
   VoltButton,
   VoltDropdownMenu,
   VoltDropdownMenuItem,
-  VoltDropdownMenuLabel,
-  VoltDropdownMenuSeparator,
   VoltDropdownMenuTrigger,
   VoltNavigationMenu,
   VoltNavigationMenuItem,
@@ -27,23 +24,18 @@ import {
 import { MOVEMENT_DIRECTIVES } from 'angular-movement';
 import { LmnArrowSmallUpIcon } from 'lumen-icons/arrow-small-up';
 import { LmnBars3Icon } from 'lumen-icons/bars-3';
-import { LmnChevronDownIcon } from 'lumen-icons/chevron-down';
 import { LmnGithubIcon } from 'lumen-icons/github';
-import { LmnGlobeAltIcon } from 'lumen-icons/globe-alt';
 import { LmnLanguageIcon } from 'lumen-icons/language';
 import { LmnMoonIcon } from 'lumen-icons/moon';
 import { LmnSunIcon } from 'lumen-icons/sun';
 
+import facts from 'virtual:etyma-facts';
+
+import { LanguageMenu } from './components/language-menu';
 import { DOC_PAGES } from './content/docs-pages';
 import { siteCopy } from './content/site-copy';
 import { injectAppI18n } from './i18n/inject';
-
-/** Written in the language they name, which is what a reader looks for in a switcher. */
-const LOCALE_NAMES: Readonly<Record<string, string>> = {
-  en: 'English',
-  es: 'Español',
-  uk: 'Українська',
-};
+import { injectLocaleLinks } from './i18n/locale-links';
 
 @Component({
   selector: 'app-root',
@@ -53,8 +45,6 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
     VoltButton,
     VoltDropdownMenu,
     VoltDropdownMenuItem,
-    VoltDropdownMenuLabel,
-    VoltDropdownMenuSeparator,
     VoltDropdownMenuTrigger,
     VoltNavigationMenu,
     VoltNavigationMenuItem,
@@ -62,11 +52,10 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
     VoltNavigationMenuList,
     VoltNativeButton,
     ...MOVEMENT_DIRECTIVES,
+    LanguageMenu,
     LmnArrowSmallUpIcon,
     LmnBars3Icon,
-    LmnChevronDownIcon,
     LmnGithubIcon,
-    LmnGlobeAltIcon,
     LmnLanguageIcon,
     LmnMoonIcon,
     LmnSunIcon,
@@ -94,7 +83,7 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
                 >Etyma</strong
               >
               <small class="truncate text-xs font-semibold text-[var(--nav-muted)]">{{
-                t('layout.status')
+                version
               }}</small>
             </span>
           </a>
@@ -194,20 +183,7 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
                 <lmn-sun [size]="20" />
               }
             </volt-button>
-            <volt-button
-              variant="outline"
-              size="sm"
-              class="language-trigger"
-              [voltDropdownMenu]="languageMenu"
-              placement="bottom-end"
-              data-testid="language-trigger"
-              [aria-label]="t('nav.language')"
-            >
-              <lmn-globe-alt slot="leading" [size]="16" />
-              <span class="hidden sm:inline">{{ nameOf(i18n.locale()) }}</span>
-              <span class="uppercase sm:hidden">{{ i18n.locale() }}</span>
-              <lmn-chevron-down slot="trailing" [size]="16" />
-            </volt-button>
+            <app-language-menu />
           </div>
         </div>
 
@@ -217,22 +193,6 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
               <volt-dropdown-menu-item (click)="go(link.href)">{{
                 link.label
               }}</volt-dropdown-menu-item>
-            }
-          </volt-dropdown-menu>
-        </ng-template>
-
-        <ng-template #languageMenu>
-          <volt-dropdown-menu class="language-menu">
-            <volt-dropdown-menu-label>{{ t('nav.language') }}</volt-dropdown-menu-label>
-            <volt-dropdown-menu-separator />
-            @for (locale of i18n.locales; track locale) {
-              <volt-dropdown-menu-item
-                [attr.data-testid]="'switch-' + locale"
-                [attr.aria-current]="locale === i18n.locale() ? 'true' : null"
-                (click)="switchTo(locale)"
-              >
-                {{ nameOf(locale) }}
-              </volt-dropdown-menu-item>
             }
           </volt-dropdown-menu>
         </ng-template>
@@ -296,13 +256,13 @@ const LOCALE_NAMES: Readonly<Record<string, string>> = {
 
           <nav class="footer-col" [attr.aria-label]="copy().footer.languages">
             <h2>{{ copy().footer.languages }}</h2>
-            @for (locale of i18n.locales; track locale) {
+            @for (link of localeLinks(); track link.locale) {
               <a
-                [attr.href]="i18n.path('/', locale)"
-                [attr.hreflang]="locale"
-                [attr.lang]="locale"
-                [attr.aria-current]="locale === i18n.locale() ? 'true' : null"
-                >{{ nameOf(locale) }}</a
+                [routerLink]="link.url"
+                [attr.hreflang]="link.locale"
+                [attr.lang]="link.locale"
+                [attr.aria-current]="link.current ? 'true' : null"
+                >{{ link.name }}</a
               >
             }
           </nav>
@@ -317,6 +277,8 @@ export class App {
   private readonly router = inject(Router);
 
   protected readonly i18n = injectAppI18n();
+  protected readonly localeLinks = injectLocaleLinks();
+  protected readonly version = `v${facts.version}`;
   protected readonly repoUrl = 'https://github.com/Andersseen/etyma';
   protected readonly theme = signal<'dark' | 'light'>('dark');
   protected readonly showBackToTop = signal(false);
@@ -384,22 +346,6 @@ export class App {
 
       this.applyTheme(theme, false);
       this.lastScrollY = view.scrollY;
-    });
-  }
-
-  protected nameOf(locale: Locale): string {
-    return LOCALE_NAMES[locale] ?? locale;
-  }
-
-  /**
-   * Switching language is a navigation.
-   *
-   * `@etyma/analog` loads the catalog and then moves the URL, so the address bar and the
-   * rendered language never disagree and the new page never flashes the old one.
-   */
-  protected switchTo(locale: Locale): void {
-    void this.i18n.setLocale(locale).catch((error: unknown) => {
-      console.error(error);
     });
   }
 

@@ -14,6 +14,7 @@ import type { DocPageId } from './docs-pages';
 export interface SiteCopy {
   readonly seo: { readonly description: string };
   readonly hero: {
+    readonly releaseNotes: string;
     readonly getStarted: string;
     readonly copy: string;
     readonly copied: string;
@@ -108,6 +109,7 @@ const en: SiteCopy = {
       'Etyma is a typed i18n toolkit for Angular, AnalogJS and Astro: MessageFormat 2, localized URLs, translated SSR and hydration without a flash of the wrong language.',
   },
   hero: {
+    releaseNotes: 'Release notes',
     getStarted: 'Get started',
     copy: 'Copy',
     copied: 'Copied',
@@ -285,6 +287,7 @@ const es: SiteCopy = {
       'Etyma es un toolkit de i18n tipado para Angular, AnalogJS y Astro: MessageFormat 2, URLs localizadas, SSR traducido e hidratación sin parpadeos de idioma.',
   },
   hero: {
+    releaseNotes: 'Notas de la versión',
     getStarted: 'Empezar',
     copy: 'Copiar',
     copied: 'Copiado',
@@ -463,6 +466,7 @@ const uk: SiteCopy = {
       'Etyma — типізований i18n-тулкіт для Angular, AnalogJS і Astro: MessageFormat 2, локалізовані URL, перекладений SSR і гідратація без мерехтіння мови.',
   },
   hero: {
+    releaseNotes: 'Нотатки до випуску',
     getStarted: 'Почати',
     copy: 'Копіювати',
     copied: 'Скопійовано',

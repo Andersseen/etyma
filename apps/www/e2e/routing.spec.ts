@@ -141,4 +141,57 @@ test.describe('switching language', () => {
     await expect(page.getByTestId('switch-es')).toHaveAttribute('aria-current', 'true');
     await expect(page.getByTestId('switch-en')).not.toHaveAttribute('aria-current', 'true');
   });
+
+  for (const place of ['.site-header', '.site-footer']) {
+    test(`${place} links to this page in every language`, async ({ page, request }) => {
+      // Already in the server's HTML, so they work without scripts.
+      const html = await (await request.get('/es/docs/cli?tab=api')).text();
+      expect(html).toContain('href="/uk/docs/cli?tab=api"');
+
+      await page.goto('/es/docs/cli?tab=api#remote-mode');
+
+      for (const [locale, href] of [
+        ['en', '/docs/cli?tab=api#remote-mode'],
+        ['es', '/es/docs/cli?tab=api#remote-mode'],
+        ['uk', '/uk/docs/cli?tab=api#remote-mode'],
+      ] as const) {
+        const link = page.locator(place).locator(`a[hreflang="${locale}"]`);
+        await expect(link).toHaveAttribute('href', href);
+        await expect(link).toHaveAttribute('lang', locale);
+      }
+    });
+  }
+
+  test('the links follow a navigation', async ({ page }) => {
+    await page.goto('/es/docs');
+    await page.getByTestId('docs-nav-angular').click();
+
+    await expect(page.locator('.site-footer a[hreflang="uk"]')).toHaveAttribute(
+      'href',
+      '/uk/docs/angular',
+    );
+  });
+
+  test('the list of languages works with the keyboard', async ({ page }) => {
+    await page.goto('/docs', { waitUntil: 'networkidle' });
+
+    const trigger = page.getByTestId('language-trigger');
+    const spanish = page.getByTestId('switch-es');
+    await expect(spanish).toBeHidden();
+
+    await trigger.press('Enter');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(spanish).toBeVisible();
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Escape');
+    await expect(spanish).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await trigger.press('Enter');
+    await expect(spanish).toBeVisible();
+    await spanish.press('Enter');
+    await expect(page).toHaveURL('/es/docs');
+    await expect(spanish).toBeHidden();
+  });
 });
