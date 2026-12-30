@@ -194,7 +194,9 @@ const PACKAGES: readonly PackageName[] = ['core', 'angular', 'analog', 'astro', 
 
         <div class="install-pill" data-testid="install">
           <span aria-hidden="true">$</span>
-          <code>{{ installCommand }}</code>
+          <code tabindex="0" role="group" [attr.aria-label]="copy().start.install">{{
+            installCommand
+          }}</code>
           <app-copy-button
             [text]="installCommand"
             [label]="copy().hero.copy"
@@ -363,9 +365,13 @@ const PACKAGES: readonly PackageName[] = ['core', 'angular', 'analog', 'astro', 
         <h2 id="types-title">{{ t('home.typesTitle') }}</h2>
         <p>{{ copy().types.body }}</p>
       </div>
-      <div class="editor" moveInView="fade-left" aria-label="TypeScript errors caught by Etyma">
+      <div class="editor" moveInView="fade-left">
         <div class="editor-tab"><span>checkout.ts</span></div>
-        <pre><code>@for (line of typeLines; track $index) {<span class="editor-line" [class.has-error]="line.error"><span class="editor-no" aria-hidden="true">{{ $index + 1 }}</span><span [class.squiggle]="line.error">{{ line.code }}</span>@if (line.error) {<span class="editor-error">{{ line.error }}</span>}</span>}</code></pre>
+        <pre
+          tabindex="0"
+          role="group"
+          [attr.aria-label]="copy().types.example"
+        ><code>@for (line of typeLines; track $index) {<span class="editor-line" [class.has-error]="line.error"><span class="editor-no" aria-hidden="true">{{ $index + 1 }}</span><span [class.squiggle]="line.error">{{ line.code }}</span>@if (line.error) {<span class="editor-error">{{ line.error }}</span>}</span>}</code></pre>
       </div>
     </section>
 
@@ -424,7 +430,9 @@ const PACKAGES: readonly PackageName[] = ['core', 'angular', 'analog', 'astro', 
               </div>
               <div class="install-pill wide">
                 <span aria-hidden="true">$</span>
-                <code>{{ framework.install }}</code>
+                <code tabindex="0" role="group" [attr.aria-label]="copy().start.install">{{
+                  framework.install
+                }}</code>
                 <app-copy-button
                   [text]="framework.install"
                   [label]="copy().hero.copy"
