@@ -31,4 +31,17 @@ test.describe('axe finds nothing', () => {
       }
     }
   }
+
+  for (const colorScheme of ['dark', 'light'] as const) {
+    test(`in the open search, ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.goto('/es/docs', { waitUntil: 'networkidle' });
+      await page.getByTestId('docs-search-open').click();
+      await page.getByTestId('docs-search-input').fill('locale');
+      await expect(page.getByRole('dialog').getByRole('link').first()).toBeVisible();
+
+      const { violations } = await new AxeBuilder({ page }).include('.docs-search').analyze();
+      expect(violations.map(({ id }) => id)).toEqual([]);
+    });
+  }
 });

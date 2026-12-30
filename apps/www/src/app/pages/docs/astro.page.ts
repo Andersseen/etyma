@@ -10,13 +10,7 @@ import { injectAppI18n } from '../../i18n/inject';
   imports: [Docs],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-docs
-      id="astro"
-      [content]="content"
-      eyebrow="&#64;etyma/astro"
-      [heading]="copy().title"
-      [lede]="copy().lede"
-    />
+    <app-docs id="astro" [content]="content" eyebrow="&#64;etyma/astro" [lede]="copy().lede" />
   `,
 })
 export default class AstroDocsPage {

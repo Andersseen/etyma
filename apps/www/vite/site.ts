@@ -5,6 +5,7 @@ import type { Plugin } from 'vite';
 
 import { sitemap } from '../recipes/sitemap.js';
 import { DOC_PAGES } from '../src/app/content/docs-pages.js';
+import { SITE_COPY } from '../src/app/content/site-copy.js';
 import { SAMPLES } from '../src/app/content/samples.js';
 import { I18N_PROJECT } from '../src/app/i18n/project.js';
 import { SITE_ORIGIN } from '../src/app/seo/site.js';
@@ -13,11 +14,12 @@ import { highlight } from './highlight.js';
 
 const DOCS = 'virtual:etyma-docs/';
 const FACTS = 'virtual:etyma-facts';
+const SEARCH = 'virtual:etyma-search';
 const CODE = 'virtual:etyma-samples';
 
 /**
  * What the site prepares while it is built: the documentation from the READMEs, every code
- * sample already coloured, the released version and the sitemap. None of it costs the visitor any JavaScript.
+ * sample already coloured, the search index, the released version, the sitemap and `llms.txt`.
  */
 export function siteContent(): Plugin {
   const root = resolve(import.meta.dirname, '../../..');
@@ -26,7 +28,7 @@ export function siteContent(): Plugin {
     name: 'etyma-www-content',
 
     resolveId(id) {
-      return id === CODE || id === FACTS || id.startsWith(DOCS) ? `\0${id}` : undefined;
+      return [CODE, FACTS, SEARCH].includes(id) || id.startsWith(DOCS) ? `\0${id}` : undefined;
     },
 
     load(id) {
@@ -47,14 +49,17 @@ export function siteContent(): Plugin {
         return `export default ${JSON.stringify(Object.fromEntries(samples))};`;
       }
 
-      if (id.startsWith(`\0${DOCS}`)) {
+      if (id === `\0${SEARCH}` || id.startsWith(`\0${DOCS}`)) {
         const docs = createDocs(DOC_PAGES, root);
 
         for (const file of docs.files) {
           this.addWatchFile(file);
         }
 
-        return `export default ${JSON.stringify(docs.content(id.slice(DOCS.length + 1)))};`;
+        const content =
+          id === `\0${SEARCH}` ? docs.search() : docs.content(id.slice(DOCS.length + 1));
+
+        return `export default ${JSON.stringify(content)};`;
       }
 
       return undefined;
@@ -71,6 +76,23 @@ export function siteContent(): Plugin {
             sourceLocale: I18N_PROJECT.sourceLocale,
             paths: ['/', ...DOC_PAGES.map(({ path }) => path)],
           }),
+        });
+
+        const { docs, footer } = SITE_COPY.en;
+
+        this.emitFile({
+          type: 'asset',
+          fileName: 'llms.txt',
+          source: [
+            '# Etyma',
+            '',
+            `> ${footer.tagline}.`,
+            '',
+            '## Documentation',
+            '',
+            ...DOC_PAGES.map(({ id, path }) => `- [${docs.titles[id]}](${SITE_ORIGIN}${path})`),
+            '',
+          ].join('\n'),
         });
       }
     },

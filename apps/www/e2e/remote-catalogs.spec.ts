@@ -153,7 +153,7 @@ test.describe('remote catalogs', () => {
     );
     const texts: Record<string, string> = {
       '/docs': 'The source locale stays unprefixed',
-      '/es/docs': 'Define i18n una vez',
+      '/es/docs': 'El idioma fuente queda sin prefijo',
       '/uk/docs': 'Джерельна мова лишається',
     };
 

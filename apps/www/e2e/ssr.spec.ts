@@ -17,7 +17,7 @@ test.describe('server-rendered HTML', () => {
     const html = withoutTransferState(await response.text());
 
     expect(response.status()).toBe(200);
-    expect(html).toContain('Define i18n una vez');
+    expect(html).toContain('Empieza con Etyma');
     expect(html).toContain('El idioma fuente queda');
   });
 
@@ -38,8 +38,8 @@ test.describe('server-rendered HTML', () => {
     await page.goto('/en/docs?tab=api#example');
 
     await expect(page).toHaveURL('/docs?tab=api#example');
-    await expect(page.getByTestId('title')).toHaveText(
-      'Install one i18n definition and let the URL choose the locale.',
+    await expect(page.getByTestId('lede')).toHaveText(
+      'The source locale stays unprefixed. Secondary locales live under /es and /uk, and their catalogs are loaded only when a visitor asks for them.',
     );
   });
 
@@ -52,7 +52,9 @@ test.describe('server-rendered HTML', () => {
   test('a deep localized route is rendered in its own language', async ({ request }) => {
     const html = withoutTransferState(await (await request.get('/uk/docs/angular')).text());
 
-    expect(html).toContain('Angular bindings на signals без runtime-церемонії.');
+    expect(html).toContain(
+      'Компоненти інжектять один типізований i18n-handle. Шаблони викликають t(), посилання — path(), а зміни мови проходять через signals.',
+    );
     expect(html).toContain('Технічна документація доступна англійською.');
   });
 
@@ -101,7 +103,7 @@ test.describe('server-rendered HTML', () => {
     const html = await (await request.get('/es/docs')).text();
     const state = /<script id="ng-state"[^>]*>(.*?)<\/script>/s.exec(html)?.[1] ?? '';
 
-    expect(state).toContain('Define i18n una vez');
+    expect(state).toContain('El idioma fuente queda');
     // Remote catalogs are fetched for the active page and transferred with the SSR state so
     // hydration can reuse them without requesting Glossa again.
     expect(state).toContain('The source locale stays unprefixed');

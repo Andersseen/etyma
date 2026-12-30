@@ -11,13 +11,7 @@ import { injectAppI18n } from '../../i18n/inject';
   imports: [Docs, MessageExample],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-docs
-      id="messages"
-      [content]="content"
-      eyebrow="MessageFormat 2"
-      [heading]="copy().title"
-      [lede]="copy().lede"
-    >
+    <app-docs id="messages" [content]="content" eyebrow="MessageFormat 2" [lede]="copy().lede">
       <app-message-example [locale]="i18n.locale()">
         <p class="message-fallback">
           <strong>{{ t('docs.fallbackTitle') }}:</strong>&ngsp;

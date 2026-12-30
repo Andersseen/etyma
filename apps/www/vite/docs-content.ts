@@ -4,6 +4,7 @@ import { posix, resolve } from 'node:path';
 import { Marked, type Token, type Tokens } from 'marked';
 
 import type { DocPage, DocSource } from '../src/app/content/docs-pages.js';
+import type { DocSection } from '../src/app/content/docs-search.js';
 import { highlight } from './highlight.js';
 
 export type DocBlock =
@@ -53,6 +54,8 @@ export function createDocs(
 ): {
   readonly files: readonly string[];
   content(id: string): DocContent;
+  /** Every section of every page, as plain text. */
+  search(): readonly (Omit<DocSection, 'page'> & { readonly page: string })[];
 } {
   const marked = new Marked();
   const read = (file: string): Token[] => marked.lexer(readFileSync(resolve(root, file), 'utf8'));
@@ -113,6 +116,24 @@ export function createDocs(
   };
 
   return {
+    search: () =>
+      documents.flatMap(({ page, tokens, ids }) => {
+        const sections: { id: string; heading: string; text: string }[] = [];
+
+        for (const { token } of tokens) {
+          if (isHeading(token)) {
+            sections.push({ id: ids.get(token) ?? '', heading: plain(token), text: '' });
+          } else {
+            const section = sections.at(-1);
+
+            if (section !== undefined) {
+              section.text = `${section.text} ${textOf(token)}`.replace(/\s+/g, ' ').trim();
+            }
+          }
+        }
+
+        return sections.map(section => ({ page: page.id, path: page.path, ...section }));
+      }),
     files: [
       ...new Set(pages.flatMap(({ sources }) => sources.map(({ file }) => resolve(root, file)))),
     ],
@@ -155,6 +176,29 @@ export function createDocs(
       };
     },
   };
+}
+
+/** What a reader sees of a piece of Markdown, without its marks. */
+function textOf(token: Token): string {
+  if (token.type === 'table') {
+    const { header, rows } = token as Tokens.Table;
+
+    return [header, ...rows]
+      .flat()
+      .map(cell => cell.tokens.map(textOf).join(''))
+      .join(' ');
+  }
+
+  if (token.type === 'list') {
+    return (token as Tokens.List).items.map(textOf).join(' ');
+  }
+
+  // `br` and the like have neither; a list item holds blocks, which need a space between them.
+  if ('tokens' in token) {
+    return (token.tokens ?? []).map(textOf).join(token.type === 'list_item' ? ' ' : '');
+  }
+
+  return 'text' in token ? (token.text as string) : '';
 }
 
 function renderer(

@@ -13,7 +13,6 @@ import { injectAppI18n } from '../../i18n/inject';
       id="guide"
       [content]="content"
       [eyebrow]="t('docs.eyebrow')"
-      [heading]="t('docs.title')"
       [lede]="t('docs.lede')"
     />
   `,

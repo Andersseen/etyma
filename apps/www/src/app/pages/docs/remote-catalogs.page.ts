@@ -14,7 +14,6 @@ import { injectAppI18n } from '../../i18n/inject';
       id="remote-catalogs"
       [content]="content"
       eyebrow="&#64;etyma/core · &#64;etyma/tooling"
-      [heading]="copy().title"
       [lede]="copy().lede"
     />
   `,

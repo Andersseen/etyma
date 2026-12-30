@@ -19,10 +19,10 @@ test.describe('hydration', () => {
       (window as unknown as { __etymaSeen: string[] }).__etymaSeen = seen;
 
       const sample = () => {
-        const heading = document.querySelector('[data-testid="title"]')?.textContent;
+        const text = document.querySelector('[data-testid="lede"]')?.textContent;
 
-        if (heading && !seen.includes(heading)) {
-          seen.push(heading);
+        if (text && !seen.includes(text)) {
+          seen.push(text);
         }
       };
 
@@ -34,8 +34,8 @@ test.describe('hydration', () => {
     });
 
     await page.goto('/es/docs');
-    await expect(page.getByTestId('title')).toHaveText(
-      'Define i18n una vez y deja que la URL elija el idioma.',
+    await expect(page.getByTestId('lede')).toHaveText(
+      'El idioma fuente queda sin prefijo. Los idiomas secundarios viven bajo /es y /uk, y sus catálogos se cargan solo cuando alguien los pide.',
     );
 
     englishSeen.push(
@@ -43,9 +43,11 @@ test.describe('hydration', () => {
     );
 
     expect(englishSeen).not.toContain(
-      'Install one i18n definition and let the URL choose the locale.',
+      'The source locale stays unprefixed. Secondary locales live under /es and /uk, and their catalogs are loaded only when a visitor asks for them.',
     );
-    expect(englishSeen).toEqual(['Define i18n una vez y deja que la URL elija el idioma.']);
+    expect(englishSeen).toEqual([
+      'El idioma fuente queda sin prefijo. Los idiomas secundarios viven bajo /es y /uk, y sus catálogos se cargan solo cuando alguien los pide.',
+    ]);
   });
 
   test('does not fetch a catalog the server already sent', async ({ page }) => {
@@ -53,8 +55,8 @@ test.describe('hydration', () => {
     page.on('request', request => requested.push(new URL(request.url()).pathname));
 
     await page.goto('/es/docs');
-    await expect(page.getByTestId('title')).toHaveText(
-      'Define i18n una vez y deja que la URL elija el idioma.',
+    await expect(page.getByTestId('lede')).toHaveText(
+      'El idioma fuente queda sin prefijo. Los idiomas secundarios viven bajo /es y /uk, y sus catálogos se cargan solo cuando alguien los pide.',
     );
     await page.waitForLoadState('networkidle');
 
@@ -74,8 +76,8 @@ test.describe('hydration', () => {
     expect(requested.filter(path => localeCatalog('uk').test(path))).toEqual([]);
 
     await switchLocale(page, 'uk');
-    await expect(page.getByTestId('title')).toHaveText(
-      'Визнач i18n один раз і дай URL вибирати мову.',
+    await expect(page.getByTestId('lede')).toHaveText(
+      'Джерельна мова лишається без префікса. Додаткові мови живуть під /es і /uk, а їхні каталоги завантажуються лише за потреби.',
     );
 
     expect(requested.filter(path => localeCatalog('uk').test(path))).toHaveLength(1);
@@ -92,8 +94,8 @@ test.describe('hydration', () => {
     page.on('pageerror', error => problems.push(error.message));
 
     await page.goto('/uk/docs/angular');
-    await expect(page.getByTestId('title')).toHaveText(
-      'Angular bindings на signals без runtime-церемонії.',
+    await expect(page.getByTestId('lede')).toHaveText(
+      'Компоненти інжектять один типізований i18n-handle. Шаблони викликають t(), посилання — path(), а зміни мови проходять через signals.',
     );
     await page.waitForLoadState('networkidle');
 
@@ -105,8 +107,8 @@ test.describe('hydration', () => {
 
     await switchLocale(page, 'uk');
 
-    await expect(page.getByTestId('title')).toHaveText(
-      'Визнач i18n один раз і дай URL вибирати мову.',
+    await expect(page.getByTestId('lede')).toHaveText(
+      'Джерельна мова лишається без префікса. Додаткові мови живуть під /es і /uk, а їхні каталоги завантажуються лише за потреби.',
     );
   });
 });

@@ -14,6 +14,11 @@ declare module 'virtual:etyma-facts' {
   export default facts;
 }
 
+declare module 'virtual:etyma-search' {
+  const sections: readonly import('./app/content/docs-search').DocSection[];
+  export default sections;
+}
+
 declare module 'virtual:etyma-samples' {
   const samples: Readonly<
     Record<
