@@ -115,7 +115,7 @@ test.describe('localized SEO metadata', () => {
     expect(html).toContain(`<meta property="og:image" content="${SITE_ORIGIN}/og-es.jpg"`);
     expect((await request.get('/og-es.jpg')).headers()['content-type']).toBe('image/jpeg');
     expect(html).toContain('<meta property="og:locale" content="es_ES"');
-    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain('"@type":"SoftwareSourceCode"');
   });
 
   test('page metadata follows a navigation', async ({ page }) => {

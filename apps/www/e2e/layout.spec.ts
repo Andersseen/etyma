@@ -9,7 +9,7 @@ const WIDTHS = [320, 360, 390, 768, 820, 1024, 1160];
 async function outside(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     /** Drawn past the edges on purpose, and carrying no content. */
-    const decoration = '.hero-backdrop, .cta-glow';
+    const decoration = '.hero-backdrop';
     const scrolls = (element: Element): boolean =>
       ['auto', 'scroll'].includes(getComputedStyle(element).overflowX);
     const insideScroller = (element: Element): boolean => {

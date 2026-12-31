@@ -552,33 +552,6 @@ app-language-menu {
   flex: 1;
 }
 
-.proof-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.6rem;
-  max-width: 38rem;
-  margin: 2rem 0 0;
-  animation: rise 720ms 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.proof-grid div {
-  padding: 0.75rem 0.85rem;
-  border-left: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
-}
-
-.proof-grid dt {
-  color: var(--muted);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.proof-grid dd {
-  margin: 0.15rem 0 0;
-  font-weight: 780;
-}
-
 .hero-demo {
   min-width: 0;
   animation: float-in 900ms 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -862,11 +835,6 @@ app-language-menu {
   margin-bottom: 2.4rem;
 }
 
-.section-heading.centered {
-  justify-items: center;
-  text-align: center;
-}
-
 .section-heading p,
 .split > div > p {
   max-width: 44rem;
@@ -879,17 +847,6 @@ app-language-menu {
   margin-top: 1rem;
 }
 
-.split > div > volt-badge + h2 {
-  margin-top: 1rem;
-}
-
-.section-badge {
-  width: fit-content;
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-}
-
 .split {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -897,150 +854,10 @@ app-language-menu {
   align-items: center;
 }
 
-/* Stack strip */
-
-.stack-strip {
-  display: grid;
-  gap: 1rem;
-  justify-items: center;
-  padding: 2rem 0 0;
-  text-align: center;
-  border-top: 1px solid var(--line);
-}
-
-.stack-strip p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.stack-strip ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 2.4rem;
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stack-strip li {
-  color: var(--muted);
-  font-size: clamp(1rem, 1.6vw, 1.25rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  transition: color 160ms ease;
-}
-
-.stack-strip li:hover {
-  color: var(--ink);
-}
-
-/* Compare */
-
-.compare {
-  max-width: 980px;
-  margin: 0 auto;
-}
-
-.compare-head,
-.compare-rows li {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.compare-head span {
-  padding: 0 1.2rem 0.6rem;
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.compare-head .is-before {
-  color: var(--rose);
-}
-
-.compare-head .is-after {
-  color: var(--green);
-}
-
-.compare-rows {
-  display: grid;
-  gap: 0.7rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.compare-rows p {
-  display: flex;
-  gap: 0.75rem;
-  align-items: flex-start;
-  height: 100%;
-  margin: 0;
-  padding: 1rem 1.2rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.compare-rows p > :first-child {
-  flex: 0 0 auto;
-  margin-top: 0.2rem;
-}
-
-.compare-rows .is-before {
-  color: var(--muted);
-  background: color-mix(in srgb, var(--rose) 5%, transparent);
-}
-
-.compare-rows .is-before lmn-x-mark {
-  color: var(--rose);
-}
-
-.compare-rows .is-after {
-  font-weight: 600;
-  background: color-mix(in srgb, var(--green) 6%, var(--panel));
-  border-color: color-mix(in srgb, var(--green) 22%, transparent);
-}
-
-.compare-rows .is-after lmn-check {
-  color: var(--green);
-}
-
-/* Bento */
-
-.bento {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.bento-typed {
-  grid-column: span 2;
-  grid-row: span 2;
-}
-
-.bento-ssr,
-.bento-wide {
-  grid-column: span 2;
-}
-
-.bento-code {
-  justify-self: stretch;
-  margin-top: auto;
-  font-size: 0.85rem;
-}
-
 /* Prose from a tool, not source code: a line that does not fit goes on below. */
-.bento-code code,
 .terminal code {
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .squiggle {
@@ -1114,40 +931,9 @@ app-language-menu {
   color: #ffb38a;
 }
 
-.ssr-flow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  margin-top: 0.4rem;
-  font-family: ui-monospace, monospace;
-  font-size: 0.78rem;
-}
+/* Tabs of the demo */
 
-.ssr-flow span {
-  padding: 0.3rem 0.6rem;
-  background: var(--panel-strong);
-  border: 1px solid var(--line);
-  border-radius: 7px;
-}
-
-.ssr-flow span:last-child {
-  color: var(--green);
-}
-
-.ssr-flow i {
-  flex: 1;
-  min-width: 1rem;
-  height: 1px;
-  background: linear-gradient(90deg, var(--accent), transparent);
-  background-size: 200% 100%;
-  animation: shimmer 2.4s linear infinite;
-}
-
-/* Tabs (demo + quick start) */
-
-.demo-locales,
-.start-tablist {
+.demo-locales {
   display: inline-flex;
   gap: 0.2rem;
   padding: 0.25rem;
@@ -1156,8 +942,7 @@ app-language-menu {
   border-radius: 10px;
 }
 
-.demo-locales volt-tabs-trigger,
-.start-tablist volt-tabs-trigger {
+.demo-locales volt-tabs-trigger {
   color: var(--muted);
   font-weight: 700;
   background: transparent;
@@ -1166,13 +951,11 @@ app-language-menu {
   box-shadow: none;
 }
 
-.demo-locales volt-tabs-trigger:hover,
-.start-tablist volt-tabs-trigger:hover {
+.demo-locales volt-tabs-trigger:hover {
   color: var(--ink);
 }
 
-.demo-locales volt-tabs-trigger[data-state='active'],
-.start-tablist volt-tabs-trigger[data-state='active'] {
+.demo-locales volt-tabs-trigger[data-state='active'] {
   color: var(--accent-ink);
   background: var(--accent);
   border-color: transparent;
@@ -1235,122 +1018,6 @@ app-language-menu {
   border-radius: 4px;
 }
 
-/* Steps */
-
-.steps {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.steps::before {
-  position: absolute;
-  top: 2.15rem;
-  right: 16%;
-  left: 16%;
-  height: 1px;
-  content: '';
-  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
-  opacity: 0.6;
-}
-
-.steps li {
-  position: relative;
-  display: grid;
-  gap: 0.6rem;
-  justify-items: center;
-  padding: 0 1rem;
-  text-align: center;
-}
-
-.steps p {
-  max-width: 22rem;
-  margin: 0;
-  color: var(--muted);
-}
-
-.step-no {
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  aspect-ratio: 1;
-  margin: 0.8rem 0 0.4rem;
-  color: var(--accent-ink);
-  font-family: ui-monospace, monospace;
-  font-size: 0.85rem;
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  border-radius: 12px;
-  box-shadow: 0 0 0 6px var(--page);
-}
-
-/* Quick start */
-
-.start-tabs {
-  display: block;
-  padding: 1rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-}
-
-.start-tablist {
-  width: fit-content;
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-.start-panel {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.1rem;
-  margin-top: 1rem;
-}
-
-.start-panel[data-state='inactive'] {
-  display: none;
-}
-
-.start-step {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  min-width: 0;
-}
-
-.start-step:first-child {
-  grid-column: 1 / -1;
-  flex-flow: row wrap;
-  align-items: center;
-}
-
-.start-step:first-child .install-pill {
-  flex: 1;
-  min-width: min(100%, 20rem);
-}
-
-.start-step-head {
-  display: flex;
-  gap: 0.6rem;
-  align-items: center;
-}
-
-.start-step .step-no {
-  width: 1.8rem;
-  margin: 0;
-  font-size: 0.75rem;
-  border-radius: 8px;
-  box-shadow: none;
-}
-
-.start-step .code-frame {
-  flex: 1;
-}
-
 .code-frame {
   position: relative;
   min-width: 0;
@@ -1376,10 +1043,6 @@ app-language-menu {
   top: 0.55rem;
   right: 0.55rem;
   z-index: 1;
-}
-
-.start-docs {
-  margin-top: 1.4rem;
 }
 
 /* Terminal */
@@ -1421,19 +1084,9 @@ app-language-menu {
   border-radius: 0;
 }
 
-.tool-cards {
-  margin-top: 2rem;
-}
+/* Compatibility */
 
-.feature-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-/* Packages */
-
-.package-grid {
+.framework-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
@@ -1442,141 +1095,88 @@ app-language-menu {
   list-style: none;
 }
 
-.package-card {
+.framework {
   display: grid;
-  gap: 0.6rem;
-  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  align-content: start;
+  min-width: 0;
   padding: 1.3rem 1.4rem;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 16px;
-  transition:
-    border-color 200ms ease,
-    background 200ms ease;
 }
 
-.package-card:hover {
-  background: var(--panel-strong);
-  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+.framework .text-link {
+  justify-self: start;
 }
 
-.package-name {
-  font-family: ui-monospace, monospace;
-  font-size: 1rem;
-  font-weight: 800;
-}
-
-.package-body {
+.framework p {
+  margin: 0;
   color: var(--muted);
-}
-
-.package-link {
-  display: inline-flex;
-  gap: 0.35rem;
-  align-items: center;
-  margin-top: auto;
-  color: var(--accent);
-  font-size: 0.85rem;
   font-weight: 700;
 }
 
-/* Stability */
+.section-link {
+  margin-top: 1.6rem;
+}
 
-.stability {
-  padding: clamp(1.5rem, 4vw, 3rem);
-  background:
-    radial-gradient(
-      circle at 0 0,
-      color-mix(in srgb, var(--green) 10%, transparent),
-      transparent 26rem
-    ),
-    var(--panel);
+/* Comparison */
+
+.comparison {
+  overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 14px;
 }
 
-.stability-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
+.comparison table {
+  width: 100%;
+  min-width: 58rem;
+  font-size: 0.95rem;
+  border-collapse: collapse;
 }
 
-/* FAQ */
-
-.faq {
-  align-items: start;
-}
-
-.faq-list {
-  display: block;
-  border-top: 1px solid var(--line);
-}
-
-.faq-list volt-accordion-item {
+.comparison :is(th, td) {
+  padding: 0.8rem 1rem;
+  text-align: left;
+  vertical-align: top;
   border-bottom: 1px solid var(--line);
 }
 
-.faq-list volt-accordion-trigger {
-  font-size: 1.05rem;
-  font-weight: 700;
+.comparison tbody tr:last-child > * {
+  border-bottom: 0;
 }
 
-.faq-list p {
-  margin: 0 0 1.1rem;
-  color: var(--muted);
-  font-size: 1rem;
-}
-
-/* CTA */
-
-.cta {
-  position: relative;
-  display: grid;
-  gap: 1.1rem;
-  justify-items: center;
-  margin-bottom: 2rem;
-  padding: clamp(3rem, 8vw, 6rem) 1.5rem;
-  overflow: hidden;
-  text-align: center;
+.comparison thead {
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 26px;
-  isolation: isolate;
 }
 
-.cta-glow {
-  position: absolute;
-  inset: -40% -10% auto;
-  z-index: -1;
-  height: 140%;
-  background:
-    radial-gradient(
-      30% 45% at 25% 40%,
-      color-mix(in srgb, var(--accent) 22%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      30% 45% at 75% 60%,
-      color-mix(in srgb, var(--accent-2) 22%, transparent),
-      transparent
-    );
-  filter: blur(30px);
-}
-
-.cta h2 {
-  max-width: 20ch;
-}
-
-.cta p {
-  max-width: 38rem;
-  margin: 0;
+.comparison tbody td {
   color: var(--muted);
-  font-size: 1.08rem;
 }
 
-.cta .hero-actions {
-  justify-content: center;
-  margin-top: 0.8rem;
+.comparison tbody td:nth-child(2) {
+  color: var(--ink);
+}
+
+app-rich-text a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.reasons {
+  max-width: 48rem;
+  margin-top: 2rem;
+}
+
+.reasons ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--muted);
+  list-style: disc;
 }
 
 /* Footer */
@@ -2094,24 +1694,6 @@ app-language-menu {
  * Responsive
  * ---------------------------------------------------------------------------------------- */
 
-@media (max-width: 1100px) {
-  .bento {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .bento-typed {
-    grid-row: auto;
-  }
-
-  .stability-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .start-panel {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 980px) {
   .docs-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -2154,9 +1736,8 @@ app-language-menu {
     min-height: auto;
   }
 
-  .package-grid,
-  .feature-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .framework-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .footer-inner {
@@ -2175,44 +1756,6 @@ app-language-menu {
 
   .hero {
     padding-top: 2.2rem;
-  }
-
-  .proof-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .bento,
-  .package-grid,
-  .feature-grid,
-  .stability-grid,
-  .docs-grid,
-  .adapter-grid,
-  .next-links {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .bento-typed,
-  .bento-ssr,
-  .bento-wide {
-    grid-column: auto;
-  }
-
-  .compare-head {
-    display: none;
-  }
-
-  .compare-rows li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.4rem;
-  }
-
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-  }
-
-  .steps::before {
-    display: none;
   }
 
   .footer-inner {

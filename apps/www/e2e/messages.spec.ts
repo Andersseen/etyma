@@ -4,9 +4,9 @@ test.describe('messages', () => {
   test('renders plain and parameterised messages', async ({ page }) => {
     await page.goto('/es');
 
-    await expect(page.getByTestId('lede')).toContainText('Etyma ofrece catálogos JSON');
+    await expect(page.getByTestId('lede')).toContainText('Una clave mal escrita no compila.');
     await expect(page.getByTestId('title')).toHaveText(
-      'i18n tipado. SSR real. APIs limpias para Angular.',
+      'i18n tipado para Angular, AnalogJS y Astro.',
     );
   });
 

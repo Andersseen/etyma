@@ -90,51 +90,17 @@ import { injectLocaleLinks } from './i18n/locale-links';
 
           <volt-navigation-menu class="mx-auto hidden min-[1160px]:block" orientation="horizontal">
             <volt-navigation-menu-list class="nav-list">
-              <volt-navigation-menu-item>
-                <a
-                  voltNavigationMenuLink
-                  class="nav-link"
-                  [attr.href]="i18n.path('/') + '#features'"
-                  data-testid="nav-features"
-                  >{{ t('nav.features') }}</a
-                >
-              </volt-navigation-menu-item>
-              <volt-navigation-menu-item>
-                <a
-                  voltNavigationMenuLink
-                  class="nav-link"
-                  [attr.href]="i18n.path('/') + '#workflow'"
-                  data-testid="nav-workflow"
-                  >{{ t('nav.workflow') }}</a
-                >
-              </volt-navigation-menu-item>
-              <volt-navigation-menu-item>
-                <a
-                  voltNavigationMenuLink
-                  class="nav-link"
-                  [attr.href]="i18n.path('/') + '#start'"
-                  data-testid="nav-start"
-                  >{{ copy().nav.start }}</a
-                >
-              </volt-navigation-menu-item>
-              <volt-navigation-menu-item>
-                <a
-                  voltNavigationMenuLink
-                  class="nav-link"
-                  [attr.href]="i18n.path('/') + '#tooling'"
-                  data-testid="nav-tooling"
-                  >{{ t('nav.tooling') }}</a
-                >
-              </volt-navigation-menu-item>
-              <volt-navigation-menu-item>
-                <a
-                  voltNavigationMenuLink
-                  class="nav-link"
-                  [attr.href]="i18n.path('/') + '#packages'"
-                  data-testid="nav-packages"
-                  >{{ t('nav.packages') }}</a
-                >
-              </volt-navigation-menu-item>
+              @for (section of sections(); track section.id) {
+                <volt-navigation-menu-item>
+                  <a
+                    voltNavigationMenuLink
+                    class="nav-link"
+                    [attr.href]="section.href"
+                    [attr.data-testid]="'nav-' + section.id"
+                    >{{ section.label }}</a
+                  >
+                </volt-navigation-menu-item>
+              }
               <volt-navigation-menu-item>
                 <a
                   voltNavigationMenuLink
@@ -227,7 +193,7 @@ import { injectLocaleLinks } from './i18n/locale-links';
               <span class="brand-mark"><lmn-language [size]="20" /></span>
               <strong>Etyma</strong>
             </a>
-            <p>{{ copy().footer.tagline }}</p>
+            <p data-testid="tagline">{{ copy().footer.tagline }}</p>
             <p class="legal" data-testid="footer">{{ t('footer.rights', { year: year }) }}</p>
           </div>
 
@@ -237,7 +203,6 @@ import { injectLocaleLinks } from './i18n/locale-links';
             @for (page of footerDocs; track page.id) {
               <a [routerLink]="i18n.path(page.path)">{{ copy().docs.nav[page.id] }}</a>
             }
-            <a [attr.href]="i18n.path('/') + '#faq'">{{ copy().nav.faq }}</a>
           </nav>
 
           <nav class="footer-col" [attr.aria-label]="copy().footer.project">
@@ -291,19 +256,21 @@ export class App {
 
     return this.oppositeTheme() === 'dark' ? darkTheme : lightTheme;
   });
-  protected readonly mobileLinks = computed(() => {
+  /** The sections of the home page. */
+  protected readonly sections = computed(() => {
     const home = this.i18n.path('/');
+    const { nav } = this.copy();
 
-    return [
-      { href: `${home}#features`, label: this.t('nav.features') },
-      { href: `${home}#workflow`, label: this.t('nav.workflow') },
-      { href: `${home}#start`, label: this.copy().nav.start },
-      { href: `${home}#tooling`, label: this.t('nav.tooling') },
-      { href: `${home}#packages`, label: this.t('nav.packages') },
-      { href: `${home}#faq`, label: this.copy().nav.faq },
-      { href: this.i18n.path('/docs'), label: this.t('nav.docs') },
-    ];
+    return (['types', 'urls', 'cli', 'compatibility', 'comparison'] as const).map(id => ({
+      id,
+      href: `${home}#${id}`,
+      label: nav[id],
+    }));
   });
+  protected readonly mobileLinks = computed(() => [
+    ...this.sections(),
+    { href: this.i18n.path('/docs'), label: this.t('nav.docs') },
+  ]);
 
   /** The frameworks' own pages; the guide before them links to the rest. */
   protected readonly footerDocs = DOC_PAGES.filter(({ id }) =>

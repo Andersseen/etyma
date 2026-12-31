@@ -4,7 +4,6 @@ import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-import { SAMPLES } from './samples';
 import { TYPE_EXAMPLE } from './type-example';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
@@ -49,29 +48,6 @@ function compile(files: Readonly<Record<string, string>>): { line: number; messa
   }));
 }
 
-/** The part of a sample under its `// name` comment. */
-function part(code: string, name: string): string {
-  const parts = code.split(/^\/\/ (.+)\n/m);
-
-  return parts[parts.indexOf(name) + 1] ?? '';
-}
-
-const CATALOG = JSON.stringify({ home: { title: 'Hello' } });
-const DEFINITION = {
-  'i18n.ts': SAMPLES.define.code,
-  'en.json': CATALOG,
-  'es.json': CATALOG,
-  'uk.json': CATALOG,
-};
-const IMPORTS = `
-  import { type ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
-  import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
-  import { provideFileRouter } from '@analogjs/router';
-  import { provideEtymaAnalog, withLocalizedRoutes } from '@etyma/analog';
-  import { injectI18n, provideEtyma } from '@etyma/angular';
-  import { i18n } from './i18n';
-`;
-
 describe('the errors on the home page', { timeout: 60_000 }, () => {
   it('are the ones TypeScript reports, on the same lines', () => {
     const reported = compile({
@@ -88,32 +64,5 @@ describe('the errors on the home page', { timeout: 60_000 }, () => {
         expect(reported[index]?.message).toContain(words.trim());
       }
     });
-  });
-});
-
-describe('the quick start on the home page', { timeout: 60_000 }, () => {
-  it('compiles in an Angular application', () => {
-    const { code } = SAMPLES.angular;
-
-    expect(
-      compile({
-        ...DEFINITION,
-        'angular.ts': `${IMPORTS}
-          export const config: ApplicationConfig = { ${part(code, 'app.config.ts')} };
-          export class AnyComponent { ${part(code, 'any component')} }`,
-      }),
-    ).toEqual([]);
-  });
-
-  it('compiles in an Analog application', () => {
-    expect(
-      compile({
-        ...DEFINITION,
-        'analog.ts': `${IMPORTS}
-          export const config: ApplicationConfig = {
-            ${part(SAMPLES.analog.code, 'app.config.ts')}
-          };`,
-      }),
-    ).toEqual([]);
   });
 });
